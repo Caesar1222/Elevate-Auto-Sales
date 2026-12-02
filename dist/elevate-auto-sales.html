@@ -681,6 +681,20 @@ main:focus, h1[tabindex="-1"]:focus { outline: none; }
 .check input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
 .panel { padding: clamp(20px, 3vw, 32px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 
+/* Text message consent: two optional boxes on every form */
+.sms-consent {
+  display: grid; gap: 12px; min-width: 0; margin: 0;
+  padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--bg-alt);
+}
+.sms-consent legend { float: left; width: 100%; padding: 0; }
+.sms-consent legend + * { clear: both; }
+.sms-consent .check { font-size: 0.875rem; line-height: 1.5; }
+.sms-consent .text-link { overflow-wrap: anywhere; }
+.lead-form .sms-consent { gap: 10px; padding: 12px 12px 14px; }   /* narrow vehicle-page column */
+.lead-form .sms-consent .check { font-size: 0.8125rem; line-height: 1.45; }
+.sms-hint { margin-left: 30px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+
 /* Radio chips */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { position: relative; display: inline-flex; }
@@ -850,6 +864,7 @@ button.thumb { cursor: pointer; }
     grid-template-areas: "gallery side" "details side";
   }
   .vdp-side { position: sticky; top: calc(var(--sticky-h) + env(safe-area-inset-top, 0px) + 20px); }
+  .vdp-side.is-tall { position: static; }   /* taller than the screen (app.js fitVehicleSide) */
 }
 
 /* Payment calculator */
@@ -943,12 +958,47 @@ button.thumb { cursor: pointer; }
 .site-footer a:hover { color: var(--on-dark); text-decoration: underline; text-underline-offset: 3px; }
 .footer-link { display: inline-block; margin-top: 8px; color: var(--on-dark); font-weight: 600; text-decoration: underline !important; text-underline-offset: 3px; }
 .footer-legal { display: grid; gap: 6px; margin-top: 40px; padding-block: 18px 26px; border-top: 1px solid var(--dark-line); font-size: 0.8125rem; }
+.footer-legal-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.site-footer .footer-legal-links a { color: var(--on-dark); text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 960px) {
   .footer-grid { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); }
   .footer-brand { grid-column: auto; }
-  .footer-legal { grid-template-columns: auto 1fr; gap: 32px; }
+  .footer-legal { grid-template-columns: auto auto 1fr; gap: 32px; }
   .footer-legal p:last-child { text-align: right; }
 }
+
+/* ---------- Legal pages (terms-of-use/, privacy-policy/) ---------- */
+/* Plain pages that open without JavaScript: no pinned header, no action bar. */
+html.legal-page { --sticky-h: 0px; }
+html.legal-page body { padding-bottom: 0; }
+.legal-header .header-inner { min-height: 64px; }
+.legal-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 18px; margin-left: auto; }
+.legal-nav a:not(.btn) { padding: 8px 2px; color: var(--ink-2); font-family: var(--font-head); font-weight: 600; text-decoration: none; }
+.legal-nav a:not(.btn):hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.legal { max-width: 46rem; }
+.legal > * + * { margin-top: 14px; }
+.legal h2 { margin-top: 44px; font-size: 1.5rem; }
+.legal h3 { margin-top: 26px; font-size: 1.125rem; }
+.legal ul { padding-left: 1.3em; list-style: disc; }
+.legal li + li { margin-top: 6px; }
+.legal a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.legal strong { color: var(--ink); }
+.legal-callout {
+  padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: var(--r); background: var(--bg-alt);
+}
+.legal-toc { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r); }
+.legal-toc h2 { margin: 0 0 8px; font-size: 1rem; }
+.legal-toc ol { display: grid; gap: 4px; padding-left: 1.4em; list-style: decimal; }
+.legal-es { padding: 14px 18px; border: 1px dashed var(--line-strong); border-radius: var(--r); color: var(--ink-2); font-size: 0.9375rem; }
+.legal-es h2 { margin: 0 0 6px; font-size: 1rem; }
+.legal-sms-facts { display: grid; gap: 0; margin: 0; border: 1px solid var(--line); border-radius: var(--r); }
+.legal-sms-facts div { display: grid; gap: 2px 16px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.legal-sms-facts div:first-child { border-top: 0; }
+.legal-sms-facts dt { font-weight: 700; color: var(--ink); }
+.legal-sms-facts dd { margin: 0; color: var(--ink-2); }
+@media (min-width: 640px) { .legal-sms-facts div { grid-template-columns: 12rem 1fr; } }
+@media (max-width: 560px) { .legal-nav a:not(.btn) { display: none; } }
 
 /* ---------- Mobile action bar ---------- */
 .action-bar {
@@ -984,6 +1034,8 @@ button.thumb { cursor: pointer; }
 }
 
 </style>
+  <link rel="terms-of-service" href="terms-of-use/">
+  <link rel="privacy-policy" href="privacy-policy/">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -1014,7 +1066,7 @@ button.thumb { cursor: pointer; }
   <div id="shell-top"></div>
   <main id="main" tabindex="-1">
     <div id="view">
-      <noscript><p class="noscript">This site needs JavaScript to show inventory. Call (773) 373-5448 or visit 5247 W 47th St, Chicago.</p></noscript>
+      <noscript><p class="noscript">This site needs JavaScript to show inventory. Call (773) 373-5448 or visit 5247 W 47th St, Chicago. <a href="terms-of-use/">Terms of Use</a> · <a href="privacy-policy/">Privacy Policy</a></p></noscript>
     </div>
   </main>
   <div id="shell-bottom"></div>
@@ -1039,6 +1091,12 @@ window.ELEVATE_CONFIG = {
     zip: '60638',
   },
   directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=5247+W+47th+St%2C+Chicago%2C+IL+60638',
+
+  // Public legal pages, linked in the footer and in the forms' text message
+  // boxes. They are plain pages in the terms-of-use/ and privacy-policy/
+  // folders, so they open without JavaScript (Twilio's reviewers check them).
+  termsUrl: 'terms-of-use/',
+  privacyUrl: 'privacy-policy/',
 
   // Business hours in Chicago time, 24-hour "HH:MM". null means closed.
   timeZone: 'America/Chicago',
@@ -1077,8 +1135,8 @@ window.ELEVATE_CONFIG = {
   // the database rules in supabase/setup.sql decide who can change anything.
   // Never put the secret (service role) key here. While these are empty, the
   // site reads data/inventory.json instead. See README, "Manager page".
-  supabaseUrl: '',
-  supabaseKey: '',
+  supabaseUrl: 'https://mzttfbpeeuzwfnblofxu.supabase.co',
+  supabaseKey: 'sb_publishable_qDnywAAFzwU5RvTJhI4rkg_qrkn4F-s',
 
   // Where form submissions (leads) go. FormSubmit (formsubmit.co, free, no
   // account) emails each one to the address at the end of this URL. The first
@@ -1359,6 +1417,9 @@ window.ELEVATE_CONFIG = {
       footerNav: 'Footer',
       directions: 'Get directions',
       legal: 'Prices exclude tax, title, license, and documentary fees. Vehicles are subject to prior sale.',
+      termsTitle: 'Terms of Use',
+      privacyTitle: 'Privacy Policy',
+      footerLegalNav: 'Legal',
       quickContact: 'Quick contact',
       call: 'Call',
       text: 'Text',
@@ -1459,7 +1520,20 @@ window.ELEVATE_CONFIG = {
       time: 'Time',
       message: 'Message',
       sendMessage: 'Send message',
-      consentVehicle: 'By sending, you agree that {name} may contact you about this vehicle by phone, text, or email.',
+      consentVehicle: 'By sending, you agree that {name} may contact you about this vehicle by phone or email. We’ll only text you if you check a box above.',
+
+      // Text message (SMS) consent boxes on every form. Twilio and the carriers
+      // review this wording: two separate boxes, never pre-checked and never
+      // required, each naming the business and giving rates, frequency, and
+      // STOP/HELP. Keep it in step with "Text messages" in
+      // terms-of-use/index.html. {privacy} and {terms} become links.
+      smsLegend: 'Text messages from {name}',
+      smsMarketing: 'I consent to receive marketing messages, offers, news, and updates from {name} and/or their representatives at the phone number provided. Msg & data rates may apply. Message frequency varies. Consent is not required to make a purchase. Reply STOP to cancel, HELP for help.',
+      smsTransactional: 'I accept the {privacy} and {terms}, and agree to receive transactional messages (appointment confirmations, service updates, inquiry responses) from {name} at the phone number provided. Msg & data rates may apply. Message frequency varies. Consent is not required to make a purchase. Reply STOP to cancel, HELP for help.',
+      smsFine: 'Both boxes are optional, so you can send this form without agreeing to texts. {name} never shares, sells, or provides your mobile number or text message consent to third parties or affiliates for marketing purposes. See our {privacy} and {terms}.',
+      smsHint: 'To get your reply by text, check the transactional messages box. Otherwise we’ll call or email you.',
+      privacyInline: 'privacy policy',
+      termsInline: 'terms of use',
       overview: 'Overview',
       engine: 'Engine',
       fuelEconomy: 'Fuel economy',
@@ -1510,7 +1584,7 @@ window.ELEVATE_CONFIG = {
       notSure: 'Not sure yet',
       vehicleInterest: 'Vehicle you’re interested in',
       anythingElse: 'Anything else we should know?',
-      consentFin: 'I agree that {name} may contact me by phone, text, or email about financing.',
+      consentFin: 'I agree that {name} may contact me by phone or email about financing.',
       stepBack: 'Back',
       continue: 'Continue',
       sendInfo: 'Send my information',
@@ -1548,7 +1622,7 @@ window.ELEVATE_CONFIG = {
       callOrText: 'Call or text',
       sendAMessage: 'Send a message',
       bestWay: 'Best way to reach you',
-      consentContact: 'By sending, you agree that {name} may contact you by phone, text, or email.',
+      consentContact: 'By sending, you agree that {name} may reply to you by phone or email. We’ll only text you if you check a box above.',
       hoursCaption: 'Business hours',
       mailSubject: 'Question for {name}',
 
@@ -1566,9 +1640,9 @@ window.ELEVATE_CONFIG = {
 
       sending: 'Sending…',
       sentAvailT: 'Message sent',
-      sentAvailB: ({ name, vehicle }) => `${thanks('Thanks', name)} We’ll reply about the ${vehicle} by phone or text during business hours.`,
+      sentAvailB: ({ name, vehicle }) => `${thanks('Thanks', name)} We’ll get back to you about the ${vehicle} during business hours.`,
       sentTestT: 'Test drive requested',
-      sentTestB: ({ name, day, time }) => `${thanks('Thanks', name)} We’ll confirm ${day} at ${time} by phone or text.`,
+      sentTestB: ({ name, day, time }) => `${thanks('Thanks', name)} We’ll contact you to confirm ${day} at ${time}.`,
       sentFinT: 'Message sent',
       sentFinB: ({ name, vehicle }) => `${thanks('Thanks', name)} We’ll reach out about financing for the ${vehicle} during business hours.`,
       sentContactT: 'Message sent',
@@ -1576,8 +1650,9 @@ window.ELEVATE_CONFIG = {
       methodPhone: 'phone',
       methodText: 'text',
       methodEmail: 'email',
+      methodNoText: 'phone or email',
       sentPrequalT: 'Information sent',
-      sentPrequalB: ({ name, phone }) => `${thanks('Thanks', name)} We’ll call or text ${phone} during business hours to go over your financing options.`,
+      sentPrequalB: ({ name, phone }) => `${thanks('Thanks', name)} We’ll contact you at ${phone} during business hours to go over your financing options.`,
       sentDefaultT: 'Sent',
       sentDefaultB: () => 'Thanks. We’ll be in touch.',
       yourDay: 'your day',
@@ -1681,6 +1756,9 @@ window.ELEVATE_CONFIG = {
       footerNav: 'Pie de página',
       directions: 'Cómo llegar',
       legal: 'Los precios no incluyen impuestos, título, placas ni cargos de documentación. Los vehículos están sujetos a venta previa.',
+      termsTitle: 'Términos de uso',
+      privacyTitle: 'Política de privacidad',
+      footerLegalNav: 'Información legal',
       quickContact: 'Contacto rápido',
       call: 'Llamar',
       text: 'Mensaje',
@@ -1781,7 +1859,15 @@ window.ELEVATE_CONFIG = {
       time: 'Hora',
       message: 'Mensaje',
       sendMessage: 'Enviar mensaje',
-      consentVehicle: 'Al enviar, acepta que {name} se comunique con usted sobre este vehículo por teléfono, mensaje de texto o correo electrónico.',
+      consentVehicle: 'Al enviar, acepta que {name} se comunique con usted sobre este vehículo por teléfono o correo electrónico. Solo le enviaremos mensajes de texto si marca una casilla arriba.',
+
+      smsLegend: 'Mensajes de texto de {name}',
+      smsMarketing: 'Doy mi consentimiento para recibir mensajes de marketing, ofertas, noticias y novedades de {name} y/o sus representantes en el número de teléfono proporcionado. Pueden aplicarse tarifas por mensajes y datos. La frecuencia de los mensajes varía. El consentimiento no es un requisito para realizar una compra. Responda STOP para cancelar o HELP para obtener ayuda.',
+      smsTransactional: 'Acepto la {privacy} y los {terms}, y acepto recibir mensajes transaccionales (confirmaciones de citas, actualizaciones de servicio y respuestas a mis consultas) de {name} en el número de teléfono proporcionado. Pueden aplicarse tarifas por mensajes y datos. La frecuencia de los mensajes varía. El consentimiento no es un requisito para realizar una compra. Responda STOP para cancelar o HELP para obtener ayuda.',
+      smsFine: 'Ambas casillas son opcionales, así que puede enviar este formulario sin aceptar mensajes de texto. {name} nunca comparte, vende ni proporciona su número de celular ni su consentimiento para mensajes de texto a terceros ni afiliados con fines de marketing. Consulte nuestra {privacy} y nuestros {terms} (en inglés).',
+      smsHint: 'Para recibir la respuesta por mensaje de texto, marque la casilla de mensajes transaccionales. Si no, le responderemos por teléfono o correo electrónico.',
+      privacyInline: 'política de privacidad',
+      termsInline: 'términos de uso',
       overview: 'Resumen',
       engine: 'Motor',
       fuelEconomy: 'Rendimiento de combustible',
@@ -1832,7 +1918,7 @@ window.ELEVATE_CONFIG = {
       notSure: 'Aún no sé',
       vehicleInterest: 'Vehículo que le interesa',
       anythingElse: '¿Algo más que debamos saber?',
-      consentFin: 'Acepto que {name} se comunique conmigo por teléfono, mensaje de texto o correo electrónico sobre financiamiento.',
+      consentFin: 'Acepto que {name} se comunique conmigo por teléfono o correo electrónico sobre financiamiento.',
       stepBack: 'Atrás',
       continue: 'Continuar',
       sendInfo: 'Enviar mi información',
@@ -1870,7 +1956,7 @@ window.ELEVATE_CONFIG = {
       callOrText: 'Llamadas o mensajes',
       sendAMessage: 'Envíenos un mensaje',
       bestWay: 'Mejor forma de contactarle',
-      consentContact: 'Al enviar, acepta que {name} se comunique con usted por teléfono, mensaje de texto o correo electrónico.',
+      consentContact: 'Al enviar, acepta que {name} le responda por teléfono o correo electrónico. Solo le enviaremos mensajes de texto si marca una casilla arriba.',
       hoursCaption: 'Horario de atención',
       mailSubject: 'Pregunta para {name}',
 
@@ -1888,9 +1974,9 @@ window.ELEVATE_CONFIG = {
 
       sending: 'Enviando…',
       sentAvailT: 'Mensaje enviado',
-      sentAvailB: ({ name, vehicle }) => `${thanks('Gracias', name)} Le responderemos sobre el ${vehicle} por teléfono o mensaje de texto en horario de atención.`,
+      sentAvailB: ({ name, vehicle }) => `${thanks('Gracias', name)} Le responderemos sobre el ${vehicle} en horario de atención.`,
       sentTestT: 'Prueba de manejo solicitada',
-      sentTestB: ({ name, day, time }) => `${thanks('Gracias', name)} Le confirmaremos el ${day} a las ${time} por teléfono o mensaje de texto.`,
+      sentTestB: ({ name, day, time }) => `${thanks('Gracias', name)} Nos comunicaremos con usted para confirmar el ${day} a las ${time}.`,
       sentFinT: 'Mensaje enviado',
       sentFinB: ({ name, vehicle }) => `${thanks('Gracias', name)} Nos comunicaremos con usted sobre el financiamiento del ${vehicle} en horario de atención.`,
       sentContactT: 'Mensaje enviado',
@@ -1898,8 +1984,9 @@ window.ELEVATE_CONFIG = {
       methodPhone: 'teléfono',
       methodText: 'mensaje de texto',
       methodEmail: 'correo electrónico',
+      methodNoText: 'teléfono o correo electrónico',
       sentPrequalT: 'Información enviada',
-      sentPrequalB: ({ name, phone }) => `${thanks('Gracias', name)} Le llamaremos o enviaremos un mensaje al ${phone} en horario de atención para repasar sus opciones de financiamiento.`,
+      sentPrequalB: ({ name, phone }) => `${thanks('Gracias', name)} Nos comunicaremos con usted al ${phone} en horario de atención para repasar sus opciones de financiamiento.`,
       sentDefaultT: 'Enviado',
       sentDefaultB: () => 'Gracias. Nos pondremos en contacto.',
       yourDay: 'el día elegido',
@@ -1988,6 +2075,8 @@ window.ELEVATE_CONFIG = {
    Hash-routed single page: #home, #inventory, #v-<stock>, #financing,
    #about, #contact, #saved. Reads dealership details from
    config.js, vehicles from inventory-source.js, and all text from i18n.js.
+   The Terms of Use and Privacy Policy are separate plain pages in
+   terms-of-use/ and privacy-policy/ (contact-us/ forwards to #contact).
    ========================================================================== */
 (function () {
   'use strict';
@@ -2209,6 +2298,46 @@ window.ELEVATE_CONFIG = {
     return values.map((v) => `<label class="chip"><input type="radio" name="${name}" value="${esc(v)}"${v === current ? ' checked' : ''}><span>${esc(labelFn(v))}</span></label>`).join('');
   }
 
+  /* ---------- Text message consent ---------- */
+  // Two separate boxes on every form, never pre-checked and never required.
+  // Twilio and the carriers reject texting programs that bundle marketing with
+  // other messages or make texts a condition of sending a form. The wording is
+  // smsMarketing and smsTransactional in i18n.js.
+  const legalUrl = { terms: C.termsUrl || 'terms-of-use/', privacy: C.privacyUrl || 'privacy-policy/' };
+  const legalLink = (kind, label) => `<a class="text-link" href="${esc(legalUrl[kind])}" target="_blank" rel="noopener">${esc(label)}</a>`;
+
+  // Text with {privacy} and {terms} as links: the words are escaped, then the links go in.
+  function withLegalLinks(key, titles = false) {
+    const mark = (k) => `\u0001${k}\u0001`;
+    const label = (k) => t(`${k}${titles ? 'Title' : 'Inline'}`);
+    return esc(t(key, { name: C.name, privacy: mark('privacy'), terms: mark('terms') }))
+      .replace(mark('privacy'), legalLink('privacy', label('privacy')))
+      .replace(mark('terms'), legalLink('terms', label('terms')));
+  }
+  // The same wording as plain text, sent with the lead as a record of what was agreed to.
+  const consentWording = (key) => t(key, { name: C.name, privacy: t('privacyInline'), terms: t('termsInline') });
+
+  // hint: the contact form's note for "Text" without consent. note: the
+  // "optional, never shared" line (left out of the narrow vehicle-page form).
+  function smsConsent({ hint = false, note = true } = {}) {
+    return `<fieldset class="sms-consent">
+      <legend class="field-label">${esc(t('smsLegend', { name: C.name }))} <span class="optional">${esc(t('optional'))}</span></legend>
+      <label class="check"><input type="checkbox" name="smsMarketing" value="Yes"><span>${withLegalLinks('smsMarketing')}</span></label>
+      <label class="check"><input type="checkbox" name="smsTransactional" value="Yes"><span>${withLegalLinks('smsTransactional')}</span></label>
+      ${hint ? `<p class="sms-hint" data-sms-hint hidden>${esc(t('smsHint'))}</p>` : ''}
+      ${note ? `<p class="fine">${withLegalLinks('smsFine', true)}</p>` : ''}
+    </fieldset>`;
+  }
+
+  // Contact form: picking "Text" without the transactional box shows a short note.
+  function syncSmsHint(form) {
+    const hint = $('[data-sms-hint]', form);
+    if (!hint) return;
+    const byText = !!$('input[name="contactBy"][value="Text"]:checked', form);
+    const agreed = !!$('input[name="smsTransactional"]:checked', form);
+    hint.hidden = !byText || agreed;
+  }
+
   /* ---------- Search matching ---------- */
   // Accent-insensitive, any word order, with Spanish body-style words and
   // punctuation-free model names ("f150", "crv").
@@ -2328,6 +2457,10 @@ window.ELEVATE_CONFIG = {
         </div>
         <div class="wrap footer-legal">
           <p>© ${new Date().getFullYear()} ${esc(C.legalName)}</p>
+          <nav class="footer-legal-links" aria-label="${esc(t('footerLegalNav'))}">
+            <a href="${esc(legalUrl.terms)}">${esc(t('termsTitle'))}</a>
+            <a href="${esc(legalUrl.privacy)}">${esc(t('privacyTitle'))}</a>
+          </nav>
           <p>${esc(t('legal'))}</p>
         </div>
       </footer>
@@ -2829,6 +2962,7 @@ window.ELEVATE_CONFIG = {
         <label class="field"><span class="field-label">${esc(t('time'))}</span><select name="time">${timeSlots().map((s) => `<option value="${esc(s.value)}">${esc(s.label)}</option>`).join('')}</select></label>
       </div>
       <label class="field"><span class="field-label">${esc(t('message'))}</span><textarea name="message" rows="3">${esc(intentMessage('availability', v))}</textarea></label>
+      ${smsConsent({ note: false })}
       ${honeypot()}
       <p class="form-error" data-form-error hidden></p>
       <button class="btn btn--primary btn--block" type="submit">${esc(t('sendMessage'))}</button>
@@ -2984,9 +3118,25 @@ window.ELEVATE_CONFIG = {
       $('[data-when="test-drive"]', form).hidden = intent !== 'test-drive';
       if (!msg.dataset.edited) msg.value = intentMessage(intent, v);
       form.dataset.lead = intent;
+      fitVehicleSide();
     });
     wireCalcs();
+    fitVehicleSide();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitVehicleSide);
   }
+
+  // On desktop the price and message form stay pinned while the page scrolls,
+  // but only when they fit on the screen. Taller than the screen, they scroll
+  // with the page instead, so the Send button is never stuck out of view.
+  function fitVehicleSide() {
+    const side = $('.vdp-side');
+    if (!side) return;
+    side.classList.remove('is-tall');
+    const top = parseFloat(getComputedStyle(side).top) || 0;
+    side.classList.toggle('is-tall', side.offsetHeight > window.innerHeight - top - 16);
+  }
+  let fitTimer = 0;
+  window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitVehicleSide, 150); });
 
   /* ---------- Financing ---------- */
   // Credit choices and the range shown under each (also used in lead emails).
@@ -3038,6 +3188,7 @@ window.ELEVATE_CONFIG = {
               <select name="vehicle"><option value="">${esc(t('notSure'))}</option>${vehicles.map((v) => `<option value="${esc(v.stockNumber)}">${esc(`${v.title} ${v.trim}, ${money(v.price)}`)}</option>`).join('')}</select></label>
             <label class="field"><span class="field-label">${esc(t('anythingElse'))} <span class="optional">${esc(opt)}</span></span><textarea name="notes" rows="3"></textarea></label>
             <label class="check"><input type="checkbox" name="consent" required><span>${esc(t('consentFin', { name: C.name }))}</span></label>
+            ${smsConsent()}
           </fieldset>
           ${honeypot()}
           <p class="form-error" data-form-error hidden></p>
@@ -3150,6 +3301,7 @@ window.ELEVATE_CONFIG = {
                 ${['Call', 'Text', 'Email'].map((m, i) => `<label class="seg-opt"><input type="radio" name="contactBy" value="${m}"${i === 0 ? ' checked' : ''}><span>${esc(I.opt(m))}</span></label>`).join('')}
               </div></fieldset>
             <label class="field"><span class="field-label">${esc(t('message'))}</span><textarea name="message" rows="4" required></textarea></label>
+            ${smsConsent({ hint: true })}
             ${honeypot()}
             <p class="form-error" data-form-error hidden></p>
             <button class="btn btn--primary btn--lg" type="submit">${esc(t('sendMessage'))}</button>
@@ -3297,6 +3449,16 @@ window.ELEVATE_CONFIG = {
       if (kind === 'test-drive') { row('Preferred day', data.day); row('Preferred time', data.time); }
       row('Message', data.message);
     }
+    // Whether the dealership may text this person, with the exact wording they
+    // checked (in the language they saw), the page, and the time: the consent record.
+    const txt = !!data.smsTransactional;
+    const mkt = !!data.smsMarketing;
+    row('Text messages', txt && mkt ? 'OK to text: replies, updates, and marketing'
+      : txt ? 'OK to text replies and updates. No marketing texts.'
+        : mkt ? 'OK to text marketing only. No consent for replies or updates by text.'
+          : 'Did not agree to texts. Call or email instead.');
+    if (txt) row('Transactional text consent', `Checked: "${consentWording('smsTransactional')}"`);
+    if (mkt) row('Marketing text consent', `Checked: "${consentWording('smsMarketing')}"`);
     row('Language', I.lang === 'es' ? 'Spanish' : 'English');
     row('Page', location.href);
     row('Sent', sentAt());
@@ -3346,7 +3508,8 @@ window.ELEVATE_CONFIG = {
       availability: ['sentAvailT', 'sentAvailB', { name, vehicle }],
       'test-drive': ['sentTestT', 'sentTestB', { name, day: dayLabel, time: timeLabel }],
       financing: ['sentFinT', 'sentFinB', { name, vehicle }],
-      contact: ['sentContactT', 'sentContactB', { name, method: t(METHOD_KEY[data.contactBy] || 'methodPhone') }],
+      // No text reply without the transactional box, even if they picked "Text".
+      contact: ['sentContactT', 'sentContactB', { name, method: t(data.contactBy === 'Text' && !data.smsTransactional ? 'methodNoText' : (METHOD_KEY[data.contactBy] || 'methodPhone')) }],
       prequal: ['sentPrequalT', 'sentPrequalB', { name, phone: data.phone || '' }],
     }[kind] || ['sentDefaultT', 'sentDefaultB', {}];
     return [t(map[0]), t(map[1], map[2])];
@@ -3548,6 +3711,11 @@ window.ELEVATE_CONFIG = {
 
   document.addEventListener('submit', (e) => {
     if (e.target.matches('form[data-lead]')) handleLeadSubmit(e);
+  });
+
+  document.addEventListener('change', (e) => {
+    const form = e.target.closest && e.target.closest('form[data-lead]');
+    if (form) syncSmsHint(form);
   });
 
   document.addEventListener('keydown', (e) => {

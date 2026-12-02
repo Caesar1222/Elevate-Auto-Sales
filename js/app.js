@@ -3,6 +3,8 @@
    Hash-routed single page: #home, #inventory, #v-<stock>, #financing,
    #about, #contact, #saved. Reads dealership details from
    config.js, vehicles from inventory-source.js, and all text from i18n.js.
+   The Terms of Use and Privacy Policy are separate plain pages in
+   terms-of-use/ and privacy-policy/ (contact-us/ forwards to #contact).
    ========================================================================== */
 (function () {
   'use strict';
@@ -224,6 +226,46 @@
     return values.map((v) => `<label class="chip"><input type="radio" name="${name}" value="${esc(v)}"${v === current ? ' checked' : ''}><span>${esc(labelFn(v))}</span></label>`).join('');
   }
 
+  /* ---------- Text message consent ---------- */
+  // Two separate boxes on every form, never pre-checked and never required.
+  // Twilio and the carriers reject texting programs that bundle marketing with
+  // other messages or make texts a condition of sending a form. The wording is
+  // smsMarketing and smsTransactional in i18n.js.
+  const legalUrl = { terms: C.termsUrl || 'terms-of-use/', privacy: C.privacyUrl || 'privacy-policy/' };
+  const legalLink = (kind, label) => `<a class="text-link" href="${esc(legalUrl[kind])}" target="_blank" rel="noopener">${esc(label)}</a>`;
+
+  // Text with {privacy} and {terms} as links: the words are escaped, then the links go in.
+  function withLegalLinks(key, titles = false) {
+    const mark = (k) => `\u0001${k}\u0001`;
+    const label = (k) => t(`${k}${titles ? 'Title' : 'Inline'}`);
+    return esc(t(key, { name: C.name, privacy: mark('privacy'), terms: mark('terms') }))
+      .replace(mark('privacy'), legalLink('privacy', label('privacy')))
+      .replace(mark('terms'), legalLink('terms', label('terms')));
+  }
+  // The same wording as plain text, sent with the lead as a record of what was agreed to.
+  const consentWording = (key) => t(key, { name: C.name, privacy: t('privacyInline'), terms: t('termsInline') });
+
+  // hint: the contact form's note for "Text" without consent. note: the
+  // "optional, never shared" line (left out of the narrow vehicle-page form).
+  function smsConsent({ hint = false, note = true } = {}) {
+    return `<fieldset class="sms-consent">
+      <legend class="field-label">${esc(t('smsLegend', { name: C.name }))} <span class="optional">${esc(t('optional'))}</span></legend>
+      <label class="check"><input type="checkbox" name="smsMarketing" value="Yes"><span>${withLegalLinks('smsMarketing')}</span></label>
+      <label class="check"><input type="checkbox" name="smsTransactional" value="Yes"><span>${withLegalLinks('smsTransactional')}</span></label>
+      ${hint ? `<p class="sms-hint" data-sms-hint hidden>${esc(t('smsHint'))}</p>` : ''}
+      ${note ? `<p class="fine">${withLegalLinks('smsFine', true)}</p>` : ''}
+    </fieldset>`;
+  }
+
+  // Contact form: picking "Text" without the transactional box shows a short note.
+  function syncSmsHint(form) {
+    const hint = $('[data-sms-hint]', form);
+    if (!hint) return;
+    const byText = !!$('input[name="contactBy"][value="Text"]:checked', form);
+    const agreed = !!$('input[name="smsTransactional"]:checked', form);
+    hint.hidden = !byText || agreed;
+  }
+
   /* ---------- Search matching ---------- */
   // Accent-insensitive, any word order, with Spanish body-style words and
   // punctuation-free model names ("f150", "crv").
@@ -343,6 +385,10 @@
         </div>
         <div class="wrap footer-legal">
           <p>© ${new Date().getFullYear()} ${esc(C.legalName)}</p>
+          <nav class="footer-legal-links" aria-label="${esc(t('footerLegalNav'))}">
+            <a href="${esc(legalUrl.terms)}">${esc(t('termsTitle'))}</a>
+            <a href="${esc(legalUrl.privacy)}">${esc(t('privacyTitle'))}</a>
+          </nav>
           <p>${esc(t('legal'))}</p>
         </div>
       </footer>
@@ -844,6 +890,7 @@
         <label class="field"><span class="field-label">${esc(t('time'))}</span><select name="time">${timeSlots().map((s) => `<option value="${esc(s.value)}">${esc(s.label)}</option>`).join('')}</select></label>
       </div>
       <label class="field"><span class="field-label">${esc(t('message'))}</span><textarea name="message" rows="3">${esc(intentMessage('availability', v))}</textarea></label>
+      ${smsConsent({ note: false })}
       ${honeypot()}
       <p class="form-error" data-form-error hidden></p>
       <button class="btn btn--primary btn--block" type="submit">${esc(t('sendMessage'))}</button>
@@ -999,9 +1046,25 @@
       $('[data-when="test-drive"]', form).hidden = intent !== 'test-drive';
       if (!msg.dataset.edited) msg.value = intentMessage(intent, v);
       form.dataset.lead = intent;
+      fitVehicleSide();
     });
     wireCalcs();
+    fitVehicleSide();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitVehicleSide);
   }
+
+  // On desktop the price and message form stay pinned while the page scrolls,
+  // but only when they fit on the screen. Taller than the screen, they scroll
+  // with the page instead, so the Send button is never stuck out of view.
+  function fitVehicleSide() {
+    const side = $('.vdp-side');
+    if (!side) return;
+    side.classList.remove('is-tall');
+    const top = parseFloat(getComputedStyle(side).top) || 0;
+    side.classList.toggle('is-tall', side.offsetHeight > window.innerHeight - top - 16);
+  }
+  let fitTimer = 0;
+  window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitVehicleSide, 150); });
 
   /* ---------- Financing ---------- */
   // Credit choices and the range shown under each (also used in lead emails).
@@ -1053,6 +1116,7 @@
               <select name="vehicle"><option value="">${esc(t('notSure'))}</option>${vehicles.map((v) => `<option value="${esc(v.stockNumber)}">${esc(`${v.title} ${v.trim}, ${money(v.price)}`)}</option>`).join('')}</select></label>
             <label class="field"><span class="field-label">${esc(t('anythingElse'))} <span class="optional">${esc(opt)}</span></span><textarea name="notes" rows="3"></textarea></label>
             <label class="check"><input type="checkbox" name="consent" required><span>${esc(t('consentFin', { name: C.name }))}</span></label>
+            ${smsConsent()}
           </fieldset>
           ${honeypot()}
           <p class="form-error" data-form-error hidden></p>
@@ -1165,6 +1229,7 @@
                 ${['Call', 'Text', 'Email'].map((m, i) => `<label class="seg-opt"><input type="radio" name="contactBy" value="${m}"${i === 0 ? ' checked' : ''}><span>${esc(I.opt(m))}</span></label>`).join('')}
               </div></fieldset>
             <label class="field"><span class="field-label">${esc(t('message'))}</span><textarea name="message" rows="4" required></textarea></label>
+            ${smsConsent({ hint: true })}
             ${honeypot()}
             <p class="form-error" data-form-error hidden></p>
             <button class="btn btn--primary btn--lg" type="submit">${esc(t('sendMessage'))}</button>
@@ -1312,6 +1377,16 @@
       if (kind === 'test-drive') { row('Preferred day', data.day); row('Preferred time', data.time); }
       row('Message', data.message);
     }
+    // Whether the dealership may text this person, with the exact wording they
+    // checked (in the language they saw), the page, and the time: the consent record.
+    const txt = !!data.smsTransactional;
+    const mkt = !!data.smsMarketing;
+    row('Text messages', txt && mkt ? 'OK to text: replies, updates, and marketing'
+      : txt ? 'OK to text replies and updates. No marketing texts.'
+        : mkt ? 'OK to text marketing only. No consent for replies or updates by text.'
+          : 'Did not agree to texts. Call or email instead.');
+    if (txt) row('Transactional text consent', `Checked: "${consentWording('smsTransactional')}"`);
+    if (mkt) row('Marketing text consent', `Checked: "${consentWording('smsMarketing')}"`);
     row('Language', I.lang === 'es' ? 'Spanish' : 'English');
     row('Page', location.href);
     row('Sent', sentAt());
@@ -1361,7 +1436,8 @@
       availability: ['sentAvailT', 'sentAvailB', { name, vehicle }],
       'test-drive': ['sentTestT', 'sentTestB', { name, day: dayLabel, time: timeLabel }],
       financing: ['sentFinT', 'sentFinB', { name, vehicle }],
-      contact: ['sentContactT', 'sentContactB', { name, method: t(METHOD_KEY[data.contactBy] || 'methodPhone') }],
+      // No text reply without the transactional box, even if they picked "Text".
+      contact: ['sentContactT', 'sentContactB', { name, method: t(data.contactBy === 'Text' && !data.smsTransactional ? 'methodNoText' : (METHOD_KEY[data.contactBy] || 'methodPhone')) }],
       prequal: ['sentPrequalT', 'sentPrequalB', { name, phone: data.phone || '' }],
     }[kind] || ['sentDefaultT', 'sentDefaultB', {}];
     return [t(map[0]), t(map[1], map[2])];
@@ -1563,6 +1639,11 @@
 
   document.addEventListener('submit', (e) => {
     if (e.target.matches('form[data-lead]')) handleLeadSubmit(e);
+  });
+
+  document.addEventListener('change', (e) => {
+    const form = e.target.closest && e.target.closest('form[data-lead]');
+    if (form) syncSmsHint(form);
   });
 
   document.addEventListener('keydown', (e) => {

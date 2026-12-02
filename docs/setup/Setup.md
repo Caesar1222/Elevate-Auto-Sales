@@ -32,6 +32,8 @@ removed on the manager page (`/manager/`) and stored in Supabase; see
 | `js/i18n.js` | Every visible string in English and Spanish, plus translations for vehicle features. |
 | `css/styles.css` | All styles, with light and dark themes. |
 | `build.py` | Bundles everything into `dist/elevate-auto-sales.html`. |
+| `terms-of-use/`, `privacy-policy/` | The Terms of Use (with the text message terms) and Privacy Policy, as plain pages that open without JavaScript. |
+| `contact-us/` | Forwards `/contact-us/` to the contact form (`/#contact`), a clean address for the Twilio campaign. |
 
 Routes: `#home`, `#inventory`, `#v-<stock number>`, `#financing`,
 `#about`, `#contact`, `#saved`. (There's no trade-in page: the dealership
@@ -216,7 +218,9 @@ a free form-to-email service that needs no account. The address is in
   visitor used Spanish. Financing applications include name, phone, email,
   ZIP code, employment, monthly income, credit range, down payment, the
   vehicle with stock number, price, and VIN, notes, and contact consent. Every
-  email also lists the language, the page, and the time sent (Chicago time).
+  email also lists the language, the page, and the time sent (Chicago time),
+  and a "Text messages" row saying whether the customer agreed to texts (see
+  "Text messages").
   Subjects say what it is, like "Financing application from Jane Doe (2015
   Chevrolet Tahoe)", and Spanish ones end in "(en español)". Reply goes
   straight to the customer when they gave an email.
@@ -238,6 +242,33 @@ a free form-to-email service that needs no account. The address is in
 The financing form is a pre-qualification: it never asks for a Social
 Security number or birth date, which shouldn't travel by email. Full credit
 applications belong on the lender's or DMS's secure application.
+
+## Text messages (Twilio)
+
+Every form (contact, vehicle question, financing) has two optional boxes for
+texts from Elevate Auto Sales: one for marketing messages and one for
+transactional messages (replies, appointment confirmations, service updates).
+Twilio's A2P 10DLC review requires this: the boxes are separate, never
+pre-checked, never required, and each names the dealership with message
+rates, frequency, and STOP/HELP.
+
+- **What arrives:** each lead email has a "Text messages" row saying whether
+  the dealership may text that person, and the exact wording they checked,
+  which is the record of their consent. Only text people whose email says
+  it's OK. A customer who picks "Text" as the best way to reach them but
+  leaves the boxes empty gets a call or email.
+- **The wording** is `smsMarketing` and `smsTransactional` in `js/i18n.js`
+  (English and Spanish). If it changes, update the "Text messages" section
+  of `terms-of-use/index.html` to match, along with the effective date.
+- **Legal pages:** `terms-of-use/` and `privacy-policy/` are plain pages that
+  open without JavaScript, so Twilio's reviewers can read them. They're linked
+  in the footer and inside the boxes. Twilio requires the privacy policy's
+  statement that mobile numbers and text consent are never shared with third
+  parties for marketing, so keep it.
+- **Campaign addresses:** opt-in form `https://elevateautosales.org/contact-us/`
+  (it forwards to the contact form), terms
+  `https://elevateautosales.org/terms-of-use/`, privacy policy
+  `https://elevateautosales.org/privacy-policy/`.
 
 ## Launch test
 
@@ -268,7 +299,8 @@ GitHub Pages. Point the dealership's domain at it.
 - [ ] **Claims to confirm with the owner:** "a price on every car," "history
       reports on request," financing wording, and response-time language.
 - [ ] **Form emails:** activate FormSubmit (see "Form emails") and run the launch test.
-- [ ] **Consent text** on forms (phone/text/email contact) should be reviewed.
+- [x] **Consent text** on forms: phone and email consent, plus the optional
+      text message boxes (see "Text messages").
 - [ ] **Credit applications:** this site never asks for an SSN or birth date.
       For full applications, link to the lender's or DMS's secure application
       rather than collecting that data here.
@@ -278,7 +310,9 @@ GitHub Pages. Point the dealership's domain at it.
       meets Illinois requirements.
 - [ ] **Map:** replace the grey map box with a Google Maps embed once the
       Google Business Profile is live, and add a review link.
-- [ ] **Privacy policy page** (the forms collect personal information).
+- [x] **Privacy policy page** and Terms of Use (`privacy-policy/`,
+      `terms-of-use/`). The owner should read both, since they describe how
+      the dealership handles customer information.
 - [ ] **Spanish:** have a native speaker read through `js/i18n.js` (and decide whether to translate the tagline).
 
 ## Suggested next step

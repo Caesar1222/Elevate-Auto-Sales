@@ -18,6 +18,12 @@ window.ELEVATE_CONFIG = {
   },
   directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=5247+W+47th+St%2C+Chicago%2C+IL+60638',
 
+  // Public legal pages, linked in the footer and in the forms' text message
+  // boxes. They are plain pages in the terms-of-use/ and privacy-policy/
+  // folders, so they open without JavaScript (Twilio's reviewers check them).
+  termsUrl: 'terms-of-use/',
+  privacyUrl: 'privacy-policy/',
+
   // Business hours in Chicago time, 24-hour "HH:MM". null means closed.
   timeZone: 'America/Chicago',
   hours: {
