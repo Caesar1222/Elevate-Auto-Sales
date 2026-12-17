@@ -11,6 +11,9 @@
 --   3. vehicle-photos: public photo storage only admins can change
 --   Shoppers can read cars that aren't sold. Only admins can add, edit, or
 --   delete cars and photos, even if someone else manages to create a login.
+--
+-- Credit applications (the Financing page) have their own file: run
+-- credit-applications.sql after this one.
 -- =============================================================================
 
 -- 1. Who can manage the inventory ---------------------------------------------

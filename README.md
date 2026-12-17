@@ -23,7 +23,7 @@ This repository is that site. The public pages are plain HTML, CSS, and JavaScri
 - Inventory with filters and sorting, plus a header search that matches words in any order and ignores punctuation and accents ("f150", "crv", "honda 2017"). On desktop, `/` opens it and the arrow keys move through results.
 - Vehicle pages with a photo gallery, specs, and features, and quick requests for availability, a test drive, or financing.
 - A monthly payment calculator and a saved-vehicles list.
-- Financing pre-qualification, test drive, vehicle question, and contact forms, delivered to the dealership's inbox.
+- A five-step credit application, encrypted in the browser before it's sent, plus test drive, vehicle question, and contact forms delivered to the dealership's inbox.
 - Full English and Spanish versions, picked from the browser's language and remembered between visits.
 - Light and dark themes, and a phone layout with a bottom bar for call, text, and directions.
 
@@ -34,6 +34,7 @@ This repository is that site. The public pages are plain HTML, CSS, and JavaScri
 - Add photos from the camera or photo library, choose the main photo, and remove any.
 - Mark a car sold to take it off the site (it moves to a Sold tab and can go back on sale), or delete it and its photos for good.
 - Changes show up on the site right away, with no rebuild or redeploy.
+- Read credit applications after unlocking them with the dealership's passphrase; they lock again after 15 idle minutes.
 
 ## Architecture
 
@@ -55,11 +56,12 @@ flowchart LR
 
     site -->|listings not marked sold| db
     site -->|photos| store
-    site -->|lead forms| formsubmit["FormSubmit"]
+    site -->|credit applications, encrypted in the browser| db
+    site -->|lead forms and application alerts| formsubmit["FormSubmit"]
     formsubmit -->|email| inbox["Dealership inbox"]
 
     mgr -->|sign in| auth
-    mgr -->|add, edit, sell, delete| db
+    mgr -->|add, edit, sell, delete; unlock applications| db
     mgr -->|resized photos| store
     mgr -->|decode VIN| vpic["NHTSA vPIC API"]
 
@@ -104,11 +106,15 @@ When the VIN field reaches 17 characters, the manager page looks it up in NHTSA'
 
 ### Fails soft, and stays up on free tiers
 
-The inventory request times out after 12 seconds. If Supabase can't be reached, the inventory sections show the phone number and a pre-qualification button while the rest of the site keeps working, and an empty lot shows "New cars arriving soon" instead of a blank grid. Forms keep the visitor's answers and show the phone number if sending fails. Supabase pauses free projects after about a week with little activity, which would take the inventory offline, so a scheduled GitHub Actions workflow reads one row every three days. It uses the same public config file as the site, so there are no secrets to manage.
+The inventory request times out after 12 seconds. If Supabase can't be reached, the inventory sections show the phone number and a financing button while the rest of the site keeps working, and an empty lot shows "New cars arriving soon" instead of a blank grid. Forms keep the visitor's answers and show the phone number if sending fails. Supabase pauses free projects after about a week with little activity, which would take the inventory offline, so a scheduled GitHub Actions workflow reads one row every three days. It uses the same public config file as the site, so there are no secrets to manage.
 
-### Leads without a backend or sensitive data
+### Leads without a backend
 
-Forms post to FormSubmit's AJAX endpoint, which emails the dealership a table of answers along with the page, language, and time sent. A hidden honeypot field filters out bots, and the site won't send from `localhost`, a file opened from disk, or the preview build, so testing can't email the dealership by accident. The financing form is deliberately a pre-qualification: it never asks for a Social Security number or birth date, which shouldn't travel by email.
+Forms post to FormSubmit's AJAX endpoint, which emails the dealership a table of answers along with the page, language, and time sent. A hidden honeypot field filters out bots, and the site won't send from `localhost`, a file opened from disk, or the preview build, so testing can't email the dealership by accident.
+
+### Credit applications encrypted end to end
+
+Credit applications carry Social Security numbers, so they never touch email. `js/credit-crypto.js` encrypts each one in the shopper's browser with the Web Crypto API: a fresh AES-256-GCM key locks the answers, and the dealership's RSA-OAEP 3072-bit public key locks that key. Postgres stores only ciphertext, through a `security definer` function that is the only thing the public role can call (`supabase/credit-applications.sql`), with a flood guard and size checks. The private key is stored wrapped with a key derived from the owner's passphrase (PBKDF2-SHA-256, 600,000 iterations), so opening an application takes an admin login and a passphrase that is never stored. A leaked database, backup, or dashboard session shows nothing readable. The email alert carries only contact details and a reference number.
 
 ### Bilingual throughout
 
@@ -123,6 +129,7 @@ Every string on the public site, including vehicle features, badges, business ho
 ├── js/
 │   ├── config.js                       Business details, Supabase URL and key, lead endpoint
 │   ├── inventory-source.js             The only code that knows where vehicles come from
+│   ├── credit-crypto.js                Browser encryption for credit applications
 │   ├── app.js                          Router, pages, search, filters, forms, payment calculator
 │   ├── i18n.js                         English and Spanish text
 │   └── brand.js                        Logo and photo placeholders
@@ -131,9 +138,10 @@ Every string on the public site, including vehicle features, badges, business ho
 │   ├── manager.js                      Sign-in, VIN decoding, photo processing, listing changes
 │   └── manager.css
 ├── supabase/setup.sql                  Tables, constraints, row-level security, photo storage
+├── supabase/credit-applications.sql    Locked credit applications and the dealership's key
 ├── data/inventory.json                 Fallback listings when no database is configured
 ├── assets/                             Favicon and images
-├── docs/SETUP.md                       Setup and maintenance guide
+├── docs/setup/Setup.md                 Setup and maintenance guide
 ├── .github/workflows/keep-alive.yml    Keeps the free database from pausing
 └── build.py                            Bundles the site into one self-contained HTML file
 ```
@@ -151,7 +159,7 @@ Open http://localhost:8000. A few notes:
 - Use a local server rather than opening `index.html` directly, because browsers block the inventory request on `file://` pages. `python3 build.py` writes a self-contained copy to `dist/` that does work with a double-click.
 - Forms don't send from `localhost` unless you add `?send=1` to the address.
 - With `supabaseUrl` and `supabaseKey` left empty in `js/config.js`, the site reads `data/inventory.json` instead of the database.
-- Connecting a Supabase project for the manager page takes about 15 minutes. The steps are in [`docs/SETUP.md`](docs/SETUP.md), along with form email setup and the launch checklist.
+- Connecting a Supabase project for the manager page takes about 15 minutes. The steps are in [`docs/setup/Setup.md`](docs/setup/Setup.md), along with form email and credit application setup and the launch checklist.
 
 ## How the project ran
 

@@ -112,3 +112,56 @@
 @media (max-width: 420px) {
   .mgr-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Sections: Cars | Credit applications */
+.mgr-sections { background: var(--surface); border-bottom: 1px solid var(--line); }
+.mgr-sections-in { display: flex; gap: 4px; overflow-x: auto; }
+.mgr-section {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; margin-bottom: -1px;
+  border: 0; border-bottom: 3px solid transparent; background: none;
+  font: inherit; font-weight: 700; color: var(--muted); white-space: nowrap; cursor: pointer;
+}
+.mgr-section[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.mgr-count {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 11px; background: var(--accent); color: var(--on-accent); font-size: 0.8125rem;
+}
+
+/* Credit applications */
+.mgr-narrow { max-width: 540px; }
+.mgr-warn { padding: 10px 12px; border-left: 4px solid var(--warn-bg); border-radius: var(--r); background: var(--bg-alt); color: var(--ink-2); font-size: 0.9375rem; }
+.mgr-apps .check { font-size: 0.9375rem; }
+.mgr-app-main {
+  display: grid; gap: 4px; width: 100%; padding: 14px 16px; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
+  font: inherit; color: var(--ink); cursor: pointer;
+}
+button.mgr-app-main:hover { border-color: var(--ink-2); }
+.mgr-app.is-locked .mgr-app-main { background: var(--bg-alt); color: var(--muted); cursor: default; }
+.mgr-app-del { justify-self: start; color: var(--danger); font-weight: 600; }
+.mgr-app-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; overflow-wrap: anywhere; }
+.mgr-app-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.9375rem; color: var(--muted); }
+.badge.mgr-new { position: static; }
+.mgr-detail { display: grid; gap: 16px; }
+.mgr-app-head { gap: 10px; }
+.mgr-eyebrow { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.mgr-dl div { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.mgr-dl div:last-child { border-bottom: 0; }
+.mgr-dl dt { color: var(--muted); }
+.mgr-dl dd { font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
+.mgr-ssn { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.mgr-dl .link-btn { margin-left: 6px; }
+.mgr-wording { margin-top: 4px; }
+.mgr-wording summary { font-weight: 600; color: var(--accent-ink); cursor: pointer; }
+.mgr-wording p { margin-top: 8px; font-size: 0.875rem; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .mgr-dl div { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Printing an application: just the application */
+@media print {
+  .mgr-body { background: #fff; }
+  .mgr-top, .mgr-sections, .mgr-noprint, .mgr-flash { display: none !important; }
+  .mgr-main { max-width: none; padding: 0; }
+  .mgr-sec { break-inside: avoid; border-color: #bbb; }
+}

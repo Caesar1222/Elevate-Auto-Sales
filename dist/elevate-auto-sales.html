@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Elevate Auto Sales | Used cars, trucks, and SUVs in Chicago</title>
-  <meta name="description" content="Reliable used cars, trucks, and SUVs at affordable prices at 5247 W 47th St, Chicago, IL. Financing available. Open Monday–Saturday, 10 AM–6 PM. Call (773) 373-5448.">
+  <meta name="description" content="Reliable used cars, trucks, and SUVs at affordable prices at 5247 W 47th St, Chicago, IL. Financing available: apply online. Open Monday–Saturday, 10 AM–6 PM. Call (773) 373-5448.">
   <meta name="theme-color" content="#0E0E0F">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -914,6 +914,84 @@ button.thumb { cursor: pointer; }
   .fin-aside { position: sticky; top: calc(var(--sticky-h) + env(safe-area-inset-top, 0px) + 24px); }
 }
 
+/* Credit application (five steps) */
+.credit-app { scroll-margin-top: calc(var(--sticky-h) + env(safe-area-inset-top, 0px) + 12px); }
+.credit-app .stepper-progress { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.credit-app .stepper-progress li { font-size: 0.875rem; overflow-wrap: anywhere; }
+.step-count { display: none; margin: -14px 0 20px; font-size: 0.9375rem; font-weight: 600; color: var(--ink-2); }
+.secure-note {
+  display: flex; align-items: flex-start; gap: 10px; margin-bottom: 22px; padding: 11px 14px;
+  border-radius: var(--r); background: var(--ok-soft); color: var(--ink); font-size: 0.9375rem; line-height: 1.45;
+}
+.secure-note .icon { width: 19px; height: 19px; margin-top: 1px; color: var(--ok); stroke-width: 2; }
+.step-sub { margin-top: -6px; color: var(--muted); font-size: 0.9375rem; }
+.field-hint { font-size: 0.8125rem; line-height: 1.4; color: var(--muted); }
+.field-group, .cond { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.cond { gap: 16px; }
+.field-group > legend { float: left; width: 100%; margin-bottom: 2px; padding: 0; }
+.field-group > legend + * { clear: both; }
+.credit-app .field-row { align-items: start; }
+.field-row--name { grid-template-columns: minmax(0, 1fr) 9.5rem minmax(0, 1fr); }
+.credit-app .field-row--name { align-items: end; }
+.field-row--street { grid-template-columns: minmax(0, 1fr) minmax(0, 0.55fr); }
+.field-row--csz { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.7fr); }
+.field-row--time { grid-template-columns: repeat(2, minmax(0, 9rem)); }
+.field-row--dob { grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr); }
+.field-row--dl { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
+.field-row--car { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.9fr); }
+.field--half { max-width: calc(50% - 7px); }
+.pay-monthly { margin-top: -6px; font-size: 0.9375rem; font-weight: 600; color: var(--ink-2); }
+.pay-monthly:empty { display: none; }
+.regb { margin-top: -4px; }
+.check-grid { display: grid; gap: 10px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.ssn-field { max-width: 22rem; }
+.ssn-box { position: relative; }
+.ssn-box input { padding-right: 52px; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; }
+.ssn-box input.is-masked { -webkit-text-security: disc; }
+.ssn-eye {
+  position: absolute; top: 1px; right: 1px; bottom: 1px; width: 46px;
+  display: grid; place-items: center; padding: 0; border: 0; border-radius: 0 var(--r) var(--r) 0;
+  background: transparent; color: var(--ink-2); cursor: pointer;
+}
+.ssn-eye:hover { color: var(--ink); }
+.ssn-eye:disabled { cursor: not-allowed; opacity: 0.4; }
+.ssn-eye .icon { width: 22px; height: 22px; }
+.ssn-field.is-off input { background: var(--bg-alt); color: var(--muted); }
+.no-ssn-note { margin: -6px 0 0 30px; font-size: 0.9375rem; font-weight: 600; color: var(--ink-2); }
+.terms-box {
+  display: grid; gap: 10px; min-width: 0; margin: 4px 0 0;
+  padding: 14px 16px 16px; border: 1px solid var(--line-strong); border-radius: var(--r);
+  font-size: 0.875rem; line-height: 1.5; color: var(--ink-2);
+}
+.terms-box legend { float: left; width: 100%; padding: 0; }
+.terms-box legend + * { clear: both; }
+.terms-box .text-link { overflow-wrap: anywhere; }
+.check--strong { margin-top: 4px; font-size: 1rem; font-weight: 700; color: var(--ink); }
+.step-nav [data-step-submit] .icon { width: 18px; height: 18px; }
+.ref-line { font-size: 1.0625rem; }
+.ref-line strong { font-family: var(--font-head); letter-spacing: 0.04em; color: var(--ink); }
+.vdp-apply {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: -10px 0 20px; padding: 10px 12px; border-radius: var(--r);
+  background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; text-decoration: none;
+}
+.vdp-apply:hover { text-decoration: underline; text-underline-offset: 3px; }
+.vdp-apply .icon { width: 18px; height: 18px; }
+@media (max-width: 599px) {
+  .credit-app .stepper-progress { margin-bottom: 26px; }
+  .credit-app .stepper-progress li { font-size: 0; gap: 0; }   /* bars only; the line below names the step */
+  .step-count { display: block; }
+  .field-row--name { grid-template-columns: minmax(0, 1fr); }
+  .field-row--name .field--mi { max-width: 12rem; }
+  .field-row--street, .field-row--dl, .field-row--stack { grid-template-columns: minmax(0, 1fr); }
+  .field-row--csz { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .field-row--csz > :first-child { grid-column: 1 / -1; }
+  .field-row--car { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field--half { max-width: none; }
+  .field-row--dob { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1fr); gap: 8px; }
+  .ssn-field { max-width: none; }
+}
+
 /* ---------- Empty lot / list didn't load ---------- */
 .lot-notice { display: grid; gap: 14px; justify-items: start; max-width: 40rem; }
 .lot-notice p { color: var(--ink-2); font-size: 1.0625rem; }
@@ -1438,7 +1516,7 @@ window.ELEVATE_CONFIG = {
       heroText: 'Welcome to {name}! We’re a local used car dealership in Chicago offering reliable vehicles at affordable prices. We offer financing! Check out our inventory.',
       heroHours: '{days} | {open}–{close}',
       browse: 'Browse inventory',
-      prequal: 'Get pre-qualified',
+      prequal: 'Apply for financing',
       heroVideoPh: 'Hero video goes here',
       pauseVideo: 'Pause video',
       playVideo: 'Play video',
@@ -1463,7 +1541,7 @@ window.ELEVATE_CONFIG = {
       phone: 'Phone',
       onLot: 'On the lot now',
       financing: 'Financing',
-      financingText: 'Fill out a short form and we’ll call you with options. You don’t need a Social Security number to get started.',
+      financingText: 'Apply online in about 10 minutes and we’ll call you with options. You can apply with a Social Security number or an ITIN.',
 
       photoSoon: 'Photo coming soon',
       photosSoon: 'Photos coming soon',
@@ -1567,27 +1645,102 @@ window.ELEVATE_CONFIG = {
       msgFin: 'I’d like to talk about financing for the {ref}.',
 
       finTitle: 'Financing',
-      finSub: 'Get pre-qualified online in about two minutes. You don’t need a Social Security number to start.',
+      finSub: 'Apply for financing online in about 10 minutes. You can apply with a Social Security number or an ITIN.',
       progress: 'Progress',
-      stepAbout: 'About you',
-      stepBudget: 'Budget',
-      stepVehicle: 'Vehicle',
-      legendAbout: 'About you',
-      legendBudget: 'Your budget',
-      legendVehicle: 'The vehicle',
+      secureNote: 'Secure application. Your answers are encrypted on this device before they’re sent, and only {name} can open them.',
+      stepYou: 'You',
+      stepHome: 'Home',
+      stepIncome: 'Income',
+      stepCar: 'Vehicle',
+      stepFinish: 'Finish',
+      stepOf: 'Step {n} of {total}: {name}',
+      legendYou: 'Let’s start with you',
+      requiredNote: 'Every question needs an answer unless it says optional.',
+      helloHome: 'Hi, {name}! What’s your current address?',
+      helloHomeNoName: 'What’s your current address?',
+      legendIncome: 'Just a few more questions. Tell us about your work and income.',
+      legendCar: 'The vehicle and your loan',
+      almostDone: 'Almost done, {name}!',
+      almostDoneNoName: 'Almost done!',
+      middleInitial: 'Middle initial',
+      dayPhone: 'Mobile or daytime phone',
+      eveningPhone: 'Evening phone',
+      street: 'Street address',
+      unit: 'Apt. or unit',
+      city: 'City',
+      state: 'State',
+      chooseState: 'Choose a state',
       zip: 'ZIP code',
-      employment: 'Employment',
       chooseOne: 'Choose one',
-      income: 'Monthly income before taxes',
-      chooseRange: 'Choose a range',
-      creditQ: 'How would you describe your credit?',
-      notSure: 'Not sure yet',
+      housing: 'Do you rent or own?',
+      housingPay: 'Monthly rent or mortgage',
+      housingPayHint: 'Enter 0 if you don’t pay rent or a mortgage.',
+      timeHere: 'How long have you lived here?',
+      years: 'Years',
+      months: 'Months',
+      prevAddress: 'Previous address',
+      prevAddressHint: 'You’ve lived here less than {n} years, so lenders may ask where you lived before: street, city, state, and ZIP.',
+      workStatus: 'What’s your work situation?',
+      employer: 'Employer or business name',
+      occupation: 'Job title',
+      workAddress: 'Work street address',
+      workPhone: 'Work phone',
+      timeAtJob: 'How long have you worked there?',
+      cashHint: 'Paid in cash? Fill in what you can about who pays you.',
+      incomeSource: 'Where does your income come from?',
+      incomeSourcePh: 'Social Security, disability, pension…',
+      payFreq: 'How often are you paid?',
+      payAmount: 'How much per paycheck, before taxes?',
+      payAmountYear: 'How much per year, before taxes?',
+      payMonthly: 'That’s about {amount} a month before taxes.',
+      otherIncome: 'Other monthly income',
+      otherSource: 'Where it comes from',
+      otherSourcePh: 'Second job, Social Security…',
+      regB: 'Alimony, child support, or separate maintenance income need not be revealed if you do not wish to have it considered as a basis for repaying this obligation.',
+      accountsQ: 'Which accounts are in your name?',
+      checkAll: 'Check all that apply.',
       vehicleInterest: 'Vehicle you’re interested in',
-      anythingElse: 'Anything else we should know?',
-      consentFin: 'I agree that {name} may contact me by phone or email about financing.',
+      notSure: 'Not sure yet',
+      carOther: 'A vehicle that isn’t listed here',
+      carOtherHint: 'Tell us about it, if you know.',
+      loanAmount: 'How much do you want to finance?',
+      loanHint: 'Your best guess is fine.',
+      monthlyWanted: 'Monthly payment you’d like',
+      dob: 'Date of birth',
+      month: 'Month',
+      ssn: 'Social Security number or ITIN',
+      ssnHint: 'Used to check your credit, with your permission below. It’s encrypted before it leaves this device.',
+      showNumber: 'Show number',
+      hideNumber: 'Hide number',
+      noSsn: 'I don’t have a Social Security number or an ITIN',
+      noSsnNote: 'That’s OK. Send your application and we’ll call you to go over your options.',
+      license: 'Driver’s license',
+      licenseNumber: 'License number',
+      licenseState: 'State that issued it',
+      licenseExp: 'Expiration date',
+      termsLegend: 'Your authorization',
+      terms1: 'I authorize {name}, and any lender or finance company it presents this application to, to get my credit report from any consumer reporting agency to review this application, and later as needed to update, renew, or collect on any credit I receive.',
+      terms2: 'I certify that the information in this application is true and complete. I authorize {name} and those lenders to keep this application, whether or not credit is extended, and to check and verify my credit, employment, and income history.',
+      terms3: 'Checking the box below and submitting is my electronic signature. I understand that applying doesn’t guarantee approval, and that my information is handled as described in the {privacy}.',
+      termsAccept: 'I accept these terms.',
       stepBack: 'Back',
       continue: 'Continue',
-      sendInfo: 'Send my information',
+      submitApp: 'Submit application',
+      sendingApp: 'Encrypting and sending…',
+      appDoneT: 'Application received',
+      appDoneB: ({ name, phone }) => `${thanks('Thanks', name)} We’ll call you at ${phone} during business hours to go over your options.`,
+      appRef: 'Your reference number:',
+      appErrNoKey: 'Online applications aren’t available right now. Call {phone} and we can take your application over the phone.',
+      appErrSend: 'Your application didn’t send. Check your connection and try again, or call {phone}.',
+      appErrBrowser: 'This browser can’t send the application securely. Try another browser, or call {phone}.',
+      appErrBusy: 'We’re getting a lot of applications right now. Wait a few minutes and try again, or call {phone}.',
+      vSsn: 'Enter a valid 9-digit Social Security number or ITIN.',
+      vPhone: 'Enter a 10-digit phone number.',
+      vDate: 'Choose a real date.',
+      vAge: 'You must be 18 or older to apply.',
+      vMoney: 'Enter an amount in dollars, like 1,500.',
+      vZip: 'Enter a 5-digit ZIP code.',
+      applyThisCar: 'Apply for financing on this vehicle',
       bring: 'What to bring',
       bring1: 'Driver’s license',
       bring2: 'Recent pay stubs or other proof of income',
@@ -1596,17 +1749,22 @@ window.ELEVATE_CONFIG = {
       questions: 'Questions',
       faq1q: 'Can I apply if my credit isn’t perfect?',
       faq1a: 'Yes. Tell us where you stand and we’ll go over the options available to you. Approval and rates depend on the lender.',
-      faq2q: 'Does pre-qualifying affect my credit score?',
-      faq2a: 'This form doesn’t run a credit check. If you decide to move forward, a lender may check your credit with your permission.',
+      faq2q: 'Does applying affect my credit score?',
+      faq2a: 'Filling out the form doesn’t check your credit. When you submit it, you authorize us and the lenders we send it to to check your credit, which may show up as an inquiry on your credit report.',
       faq3q: 'How much should I put down?',
       faq3a: 'It depends on the vehicle and your credit. A larger down payment lowers your monthly payment, and we can go over the numbers with you.',
+      faq4q: 'Is my information safe?',
+      faq4a: 'Yes. Your application is encrypted in your browser before it’s sent, and only the dealership can open it. It’s never sent by email, and we never sell your information.',
       calcLede: 'Change the numbers to see how price, down payment, and loan length affect your payment.',
       opt: {
-        'Employed full-time': 'Employed full-time', 'Employed part-time': 'Employed part-time', 'Self-employed': 'Self-employed', Retired: 'Retired', Other: 'Other',
-        'Under $2,000': 'Under $2,000', '$2,000 to $3,000': '$2,000 to $3,000', '$3,000 to $4,500': '$3,000 to $4,500', '$4,500 to $6,000': '$4,500 to $6,000', 'Over $6,000': 'Over $6,000',
-        Excellent: 'Excellent', Good: 'Good', Fair: 'Fair', Rebuilding: 'Rebuilding', 'Not sure': 'Not sure',
-        '720 and up': '720 and up', '660 to 719': '660 to 719', '600 to 659': '600 to 659', 'Below 600': 'Below 600', 'That’s fine': 'That’s fine',
-        'Under $500': 'Under $500', '$500 to $1,500': '$500 to $1,500', '$1,500 to $3,000': '$1,500 to $3,000', 'Over $3,000': 'Over $3,000',
+        'Employed full-time': 'Employed full-time', 'Employed part-time': 'Employed part-time', 'Self-employed': 'Self-employed',
+        'Temp agency worker': 'Temp agency worker', 'Cash income': 'Paid in cash', Military: 'Military',
+        'Retired or fixed income': 'Retired or fixed income (Social Security, disability, pension)', 'Not employed': 'Not working right now',
+        Rent: 'Rent', 'Own with mortgage': 'Own, with a mortgage', 'Own, no mortgage': 'Own, no mortgage', 'Live with family': 'Live with family',
+        'Military housing': 'Military housing', Other: 'Other',
+        Weekly: 'Weekly', 'Every two weeks': 'Every two weeks', 'Twice a month': 'Twice a month', Monthly: 'Monthly', Yearly: 'Yearly',
+        Checking: 'Checking account', Savings: 'Savings account', 'Prepaid debit card': 'Prepaid debit card',
+        Utilities: 'Utilities (gas, electric, water)', 'Phone service': 'Phone service', None: 'None of these',
         Call: 'Call', Text: 'Text', Email: 'Email',
       },
 
@@ -1636,7 +1794,7 @@ window.ELEVATE_CONFIG = {
       errorTitle: 'Inventory unavailable',
       errorText: 'The vehicle list didn’t load. Call {phone} for current inventory.',
       emptyLotTitle: 'New cars arriving soon',
-      emptyLotText: 'We’re stocking the lot now. Call or text {phone} to ask what’s coming in, or get pre-qualified so you’re ready when it arrives.',
+      emptyLotText: 'We’re stocking the lot now. Call or text {phone} to ask what’s coming in, or apply for financing so you’re ready when it arrives.',
 
       sending: 'Sending…',
       sentAvailT: 'Message sent',
@@ -1651,8 +1809,6 @@ window.ELEVATE_CONFIG = {
       methodText: 'text',
       methodEmail: 'email',
       methodNoText: 'phone or email',
-      sentPrequalT: 'Information sent',
-      sentPrequalB: ({ name, phone }) => `${thanks('Thanks', name)} We’ll contact you at ${phone} during business hours to go over your financing options.`,
       sentDefaultT: 'Sent',
       sentDefaultB: () => 'Thanks. We’ll be in touch.',
       yourDay: 'your day',
@@ -1777,7 +1933,7 @@ window.ELEVATE_CONFIG = {
       heroText: '¡Bienvenidos a {name}! Somos un concesionario local de autos usados en Chicago que ofrece vehículos confiables a precios accesibles. ¡Ofrecemos financiamiento! Conozca nuestro inventario.',
       heroHours: '{days} | {open}–{close}',
       browse: 'Ver inventario',
-      prequal: 'Precalificar',
+      prequal: 'Solicitar financiamiento',
       heroVideoPh: 'Aquí va el video principal',
       pauseVideo: 'Pausar video',
       playVideo: 'Reproducir video',
@@ -1802,7 +1958,7 @@ window.ELEVATE_CONFIG = {
       phone: 'Teléfono',
       onLot: 'En el lote ahora',
       financing: 'Financiamiento',
-      financingText: 'Llene un formulario breve y le llamaremos con opciones. No necesita número de Seguro Social para empezar.',
+      financingText: 'Haga su solicitud en línea en unos 10 minutos y le llamaremos con opciones. Puede solicitar con número de Seguro Social o con ITIN.',
 
       photoSoon: 'Foto próximamente',
       photosSoon: 'Fotos próximamente',
@@ -1901,27 +2057,102 @@ window.ELEVATE_CONFIG = {
       msgFin: 'Me gustaría hablar sobre financiamiento para el {ref}.',
 
       finTitle: 'Financiamiento',
-      finSub: 'Precalifique en línea en unos dos minutos. No necesita número de Seguro Social para empezar.',
+      finSub: 'Solicite financiamiento en línea en unos 10 minutos. Puede solicitar con número de Seguro Social o con ITIN.',
       progress: 'Progreso',
-      stepAbout: 'Sus datos',
-      stepBudget: 'Presupuesto',
-      stepVehicle: 'Vehículo',
-      legendAbout: 'Sus datos',
-      legendBudget: 'Su presupuesto',
-      legendVehicle: 'El vehículo',
+      secureNote: 'Solicitud segura. Sus respuestas se cifran en este dispositivo antes de enviarse, y solo {name} puede abrirlas.',
+      stepYou: 'Sus datos',
+      stepHome: 'Domicilio',
+      stepIncome: 'Ingresos',
+      stepCar: 'Vehículo',
+      stepFinish: 'Finalizar',
+      stepOf: 'Paso {n} de {total}: {name}',
+      legendYou: 'Empecemos con sus datos',
+      requiredNote: 'Todas las preguntas son obligatorias, salvo las que dicen opcional.',
+      helloHome: '¡Hola, {name}! ¿Cuál es su domicilio actual?',
+      helloHomeNoName: '¿Cuál es su domicilio actual?',
+      legendIncome: 'Solo unas preguntas más. Cuéntenos sobre su trabajo e ingresos.',
+      legendCar: 'El vehículo y su préstamo',
+      almostDone: '¡Ya casi termina, {name}!',
+      almostDoneNoName: '¡Ya casi termina!',
+      middleInitial: 'Inicial del segundo nombre',
+      dayPhone: 'Celular o teléfono de día',
+      eveningPhone: 'Teléfono de noche',
+      street: 'Dirección',
+      unit: 'Depto. o unidad',
+      city: 'Ciudad',
+      state: 'Estado',
+      chooseState: 'Elija un estado',
       zip: 'Código postal',
-      employment: 'Empleo',
       chooseOne: 'Elija una opción',
-      income: 'Ingreso mensual antes de impuestos',
-      chooseRange: 'Elija un rango',
-      creditQ: '¿Cómo describiría su crédito?',
-      notSure: 'Aún no sé',
+      housing: '¿Renta o tiene casa propia?',
+      housingPay: 'Renta o hipoteca mensual',
+      housingPayHint: 'Escriba 0 si no paga renta ni hipoteca.',
+      timeHere: '¿Cuánto tiempo lleva viviendo aquí?',
+      years: 'Años',
+      months: 'Meses',
+      prevAddress: 'Domicilio anterior',
+      prevAddressHint: 'Lleva menos de {n} años aquí, así que los prestamistas pueden preguntar dónde vivía antes: calle, ciudad, estado y código postal.',
+      workStatus: '¿Cuál es su situación laboral?',
+      employer: 'Empleador o nombre del negocio',
+      occupation: 'Puesto u ocupación',
+      workAddress: 'Dirección del trabajo',
+      workPhone: 'Teléfono del trabajo',
+      timeAtJob: '¿Cuánto tiempo lleva en ese trabajo?',
+      cashHint: '¿Le pagan en efectivo? Llene lo que pueda sobre quién le paga.',
+      incomeSource: '¿De dónde vienen sus ingresos?',
+      incomeSourcePh: 'Seguro Social, discapacidad, pensión…',
+      payFreq: '¿Cada cuánto le pagan?',
+      payAmount: '¿Cuánto recibe por pago, antes de impuestos?',
+      payAmountYear: '¿Cuánto gana al año, antes de impuestos?',
+      payMonthly: 'Son unos {amount} al mes antes de impuestos.',
+      otherIncome: 'Otros ingresos mensuales',
+      otherSource: 'De dónde vienen',
+      otherSourcePh: 'Segundo trabajo, Seguro Social…',
+      regB: 'No es necesario revelar ingresos por pensión alimenticia, manutención de hijos o manutención por separación si no desea que se consideren como base para pagar esta obligación.',
+      accountsQ: '¿Qué cuentas están a su nombre?',
+      checkAll: 'Marque todas las que correspondan.',
       vehicleInterest: 'Vehículo que le interesa',
-      anythingElse: '¿Algo más que debamos saber?',
-      consentFin: 'Acepto que {name} se comunique conmigo por teléfono o correo electrónico sobre financiamiento.',
+      notSure: 'Aún no sé',
+      carOther: 'Un vehículo que no aparece aquí',
+      carOtherHint: 'Cuéntenos sobre el vehículo, si lo sabe.',
+      loanAmount: '¿Cuánto desea financiar?',
+      loanHint: 'Un cálculo aproximado está bien.',
+      monthlyWanted: 'Pago mensual que le gustaría',
+      dob: 'Fecha de nacimiento',
+      month: 'Mes',
+      ssn: 'Número de Seguro Social o ITIN',
+      ssnHint: 'Lo usamos para revisar su crédito, con su permiso más abajo. Se cifra antes de salir de este dispositivo.',
+      showNumber: 'Mostrar número',
+      hideNumber: 'Ocultar número',
+      noSsn: 'No tengo número de Seguro Social ni ITIN',
+      noSsnNote: 'No hay problema. Envíe su solicitud y le llamaremos para repasar sus opciones.',
+      license: 'Licencia de conducir',
+      licenseNumber: 'Número de licencia',
+      licenseState: 'Estado que la emitió',
+      licenseExp: 'Fecha de vencimiento',
+      termsLegend: 'Su autorización',
+      terms1: 'Autorizo a {name}, y a cualquier prestamista o compañía financiera a la que presente esta solicitud, a obtener mi reporte de crédito de cualquier agencia de informes de crédito para revisar esta solicitud y, más adelante, cuando sea necesario para actualizar, renovar o cobrar cualquier crédito que reciba.',
+      terms2: 'Certifico que la información de esta solicitud es verdadera y completa. Autorizo a {name} y a esos prestamistas a conservar esta solicitud, se otorgue o no el crédito, y a revisar y verificar mi historial de crédito, empleo e ingresos.',
+      terms3: 'Marcar la casilla de abajo y enviar esta solicitud equivale a mi firma electrónica. Entiendo que presentar una solicitud no garantiza la aprobación y que mi información se maneja como se describe en la {privacy} (en inglés).',
+      termsAccept: 'Acepto estos términos.',
       stepBack: 'Atrás',
       continue: 'Continuar',
-      sendInfo: 'Enviar mi información',
+      submitApp: 'Enviar solicitud',
+      sendingApp: 'Cifrando y enviando…',
+      appDoneT: 'Solicitud recibida',
+      appDoneB: ({ name, phone }) => `${thanks('Gracias', name)} Le llamaremos al ${phone} en horario de atención para repasar sus opciones.`,
+      appRef: 'Su número de referencia:',
+      appErrNoKey: 'Las solicitudes en línea no están disponibles en este momento. Llame al {phone} y podemos tomar su solicitud por teléfono.',
+      appErrSend: 'Su solicitud no se envió. Revise su conexión e intente de nuevo, o llame al {phone}.',
+      appErrBrowser: 'Este navegador no puede enviar la solicitud de forma segura. Pruebe con otro navegador o llame al {phone}.',
+      appErrBusy: 'Estamos recibiendo muchas solicitudes en este momento. Espere unos minutos e intente de nuevo, o llame al {phone}.',
+      vSsn: 'Escriba un número de Seguro Social o ITIN válido de 9 dígitos.',
+      vPhone: 'Escriba un número de teléfono de 10 dígitos.',
+      vDate: 'Elija una fecha válida.',
+      vAge: 'Debe tener 18 años o más para solicitar.',
+      vMoney: 'Escriba una cantidad en dólares, como 1,500.',
+      vZip: 'Escriba un código postal de 5 dígitos.',
+      applyThisCar: 'Solicite financiamiento para este vehículo',
       bring: 'Qué traer',
       bring1: 'Licencia de conducir',
       bring2: 'Talones de pago recientes u otro comprobante de ingresos',
@@ -1930,17 +2161,22 @@ window.ELEVATE_CONFIG = {
       questions: 'Preguntas',
       faq1q: '¿Puedo solicitar si mi crédito no es perfecto?',
       faq1a: 'Sí. Díganos cuál es su situación y repasaremos las opciones disponibles para usted. La aprobación y las tasas dependen del prestamista.',
-      faq2q: '¿Precalificar afecta mi puntaje de crédito?',
-      faq2a: 'Este formulario no revisa su crédito. Si decide seguir adelante, un prestamista podría revisar su crédito con su permiso.',
+      faq2q: '¿Solicitar afecta mi puntaje de crédito?',
+      faq2a: 'Llenar el formulario no revisa su crédito. Al enviarlo, nos autoriza a nosotros y a los prestamistas a quienes lo enviemos a revisar su crédito, lo cual puede aparecer como una consulta en su reporte de crédito.',
       faq3q: '¿Cuánto debo dar de pago inicial?',
       faq3a: 'Depende del vehículo y de su crédito. Un pago inicial más grande reduce su pago mensual, y podemos revisar los números con usted.',
+      faq4q: '¿Mi información está segura?',
+      faq4a: 'Sí. Su solicitud se cifra en su navegador antes de enviarse, y solo el concesionario puede abrirla. Nunca se envía por correo electrónico y nunca vendemos su información.',
       calcLede: 'Cambie los números para ver cómo el precio, el pago inicial y el plazo afectan su pago.',
       opt: {
-        'Employed full-time': 'Empleado de tiempo completo', 'Employed part-time': 'Empleado de medio tiempo', 'Self-employed': 'Trabajador independiente', Retired: 'Jubilado', Other: 'Otro',
-        'Under $2,000': 'Menos de $2,000', '$2,000 to $3,000': '$2,000 a $3,000', '$3,000 to $4,500': '$3,000 a $4,500', '$4,500 to $6,000': '$4,500 a $6,000', 'Over $6,000': 'Más de $6,000',
-        Excellent: 'Excelente', Good: 'Bueno', Fair: 'Regular', Rebuilding: 'En reconstrucción', 'Not sure': 'No estoy seguro',
-        '720 and up': '720 o más', '660 to 719': '660 a 719', '600 to 659': '600 a 659', 'Below 600': 'Menos de 600', 'That’s fine': 'No hay problema',
-        'Under $500': 'Menos de $500', '$500 to $1,500': '$500 a $1,500', '$1,500 to $3,000': '$1,500 a $3,000', 'Over $3,000': 'Más de $3,000',
+        'Employed full-time': 'Empleado de tiempo completo', 'Employed part-time': 'Empleado de medio tiempo', 'Self-employed': 'Trabajador independiente',
+        'Temp agency worker': 'Trabajo por agencia temporal', 'Cash income': 'Me pagan en efectivo', Military: 'Militar',
+        'Retired or fixed income': 'Jubilado o ingreso fijo (Seguro Social, discapacidad, pensión)', 'Not employed': 'Sin trabajo por ahora',
+        Rent: 'Renta', 'Own with mortgage': 'Casa propia, con hipoteca', 'Own, no mortgage': 'Casa propia, sin hipoteca', 'Live with family': 'Vivo con familiares',
+        'Military housing': 'Vivienda militar', Other: 'Otro',
+        Weekly: 'Cada semana', 'Every two weeks': 'Cada dos semanas', 'Twice a month': 'Dos veces al mes', Monthly: 'Cada mes', Yearly: 'Al año',
+        Checking: 'Cuenta de cheques', Savings: 'Cuenta de ahorros', 'Prepaid debit card': 'Tarjeta de débito prepagada',
+        Utilities: 'Servicios (gas, luz, agua)', 'Phone service': 'Servicio de teléfono', None: 'Ninguna de estas',
         Call: 'Llamada', Text: 'Texto', Email: 'Correo',
       },
 
@@ -1970,7 +2206,7 @@ window.ELEVATE_CONFIG = {
       errorTitle: 'Inventario no disponible',
       errorText: 'La lista de vehículos no se cargó. Llame al {phone} para conocer el inventario actual.',
       emptyLotTitle: 'Nuevos autos muy pronto',
-      emptyLotText: 'Estamos surtiendo el lote. Llame o envíe un mensaje al {phone} para preguntar qué está por llegar, o precalifique para estar listo cuando llegue.',
+      emptyLotText: 'Estamos surtiendo el lote. Llame o envíe un mensaje al {phone} para preguntar qué está por llegar, o solicite financiamiento para estar listo cuando llegue.',
 
       sending: 'Enviando…',
       sentAvailT: 'Mensaje enviado',
@@ -1985,8 +2221,6 @@ window.ELEVATE_CONFIG = {
       methodText: 'mensaje de texto',
       methodEmail: 'correo electrónico',
       methodNoText: 'teléfono o correo electrónico',
-      sentPrequalT: 'Información enviada',
-      sentPrequalB: ({ name, phone }) => `${thanks('Gracias', name)} Nos comunicaremos con usted al ${phone} en horario de atención para repasar sus opciones de financiamiento.`,
       sentDefaultT: 'Enviado',
       sentDefaultB: () => 'Gracias. Nos pondremos en contacto.',
       yourDay: 'el día elegido',
@@ -2071,6 +2305,103 @@ window.ELEVATE_CONFIG = {
 </script>
   <script>
 /* ==========================================================================
+   Credit application encryption, shared by the Financing page and the
+   manager page. Uses only the browser's built-in Web Crypto API.
+
+   Every application is encrypted in the shopper's browser before it's sent:
+   a new AES-256-GCM key locks the answers, and the dealership's public key
+   (RSA-OAEP, 3072-bit, SHA-256) locks that AES key. Only the matching
+   private key can open it.
+
+   The private key is stored in the database locked with a key made from the
+   dealership's passphrase (PBKDF2-SHA-256, 600,000 rounds). So the database,
+   and anyone who can see into it (including the developer), holds only
+   locked applications. Reading one takes a manager login AND the passphrase.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  const cryptoApi = root.crypto;
+  const subtle = cryptoApi && cryptoApi.subtle;
+  const RSA = { name: 'RSA-OAEP', hash: 'SHA-256' };
+  const ITERATIONS = 600000;
+  const VERSION = 1;
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  // Ties each locked application to this format, so a blob made for
+  // anything else can't be passed off as an application.
+  const AAD = encoder.encode('elevate-credit-app:v1');
+
+  function toB64(buf) {
+    const bytes = new Uint8Array(buf);
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function fromB64(b64) {
+    const s = atob(String(b64 || ''));
+    const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i += 1) out[i] = s.charCodeAt(i);
+    return out;
+  }
+  const random = (n) => cryptoApi.getRandomValues(new Uint8Array(n));
+  // Phone keyboards sometimes add a space at the end; ignore it either way.
+  const normalizePassphrase = (p) => String(p || '').normalize('NFC').trim();
+
+  // Web Crypto only exists on secure (https) pages.
+  const available = () => !!(subtle && cryptoApi.getRandomValues);
+
+  async function passphraseKey(passphrase, salt, iterations) {
+    const base = await subtle.importKey('raw', encoder.encode(normalizePassphrase(passphrase)), 'PBKDF2', false, ['deriveKey']);
+    return subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['wrapKey', 'unwrapKey']);
+  }
+
+  // Lock a private key with a passphrase. Returns the columns the database stores.
+  async function lockPrivateKey(privateKey, passphrase) {
+    const salt = random(16);
+    const iv = random(12);
+    const kek = await passphraseKey(passphrase, salt, ITERATIONS);
+    const wrapped = await subtle.wrapKey('pkcs8', privateKey, kek, { name: 'AES-GCM', iv });
+    return { private_key_wrapped: toB64(wrapped), private_key_iv: toB64(iv), kdf_salt: toB64(salt), kdf_iterations: ITERATIONS };
+  }
+
+  // Manager: make the dealership's key pair, locked with the passphrase.
+  async function createKey(passphrase) {
+    const pair = await subtle.generateKey({ ...RSA, modulusLength: 3072, publicExponent: new Uint8Array([1, 0, 1]) }, true, ['encrypt', 'decrypt', 'wrapKey', 'unwrapKey']);
+    const locked = await lockPrivateKey(pair.privateKey, passphrase);
+    return { public_key: toB64(await subtle.exportKey('spki', pair.publicKey)), ...locked };
+  }
+
+  // Manager: open the private key. Rejects if the passphrase is wrong.
+  // extractable is only for changing the passphrase (the key is locked again).
+  async function unlockKey(record, passphrase, { extractable = false } = {}) {
+    const kek = await passphraseKey(passphrase, fromB64(record.kdf_salt), Number(record.kdf_iterations));
+    return subtle.unwrapKey('pkcs8', fromB64(record.private_key_wrapped), kek, { name: 'AES-GCM', iv: fromB64(record.private_key_iv) }, RSA, extractable, ['decrypt', 'unwrapKey']);
+  }
+
+  // Financing page: lock one application with the public key.
+  async function seal(publicKeyB64, data) {
+    const publicKey = await subtle.importKey('spki', fromB64(publicKeyB64), RSA, false, ['encrypt', 'wrapKey']);
+    const key = await subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
+    const iv = random(12);
+    const ciphertext = await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: AAD }, key, encoder.encode(JSON.stringify(data)));
+    const wrapped = await subtle.wrapKey('raw', key, publicKey, { name: 'RSA-OAEP' });
+    return { wrapped_key: toB64(wrapped), iv: toB64(iv), ciphertext: toB64(ciphertext), enc_version: VERSION };
+  }
+
+  // Manager: open one application with an unlocked private key.
+  async function open(privateKey, row) {
+    const key = await subtle.unwrapKey('raw', fromB64(row.wrapped_key), privateKey, { name: 'RSA-OAEP' }, { name: 'AES-GCM' }, false, ['decrypt']);
+    const plain = await subtle.decrypt({ name: 'AES-GCM', iv: fromB64(row.iv), additionalData: AAD }, key, fromB64(row.ciphertext));
+    return JSON.parse(decoder.decode(plain));
+  }
+
+  root.ElevateCrypto = { available, createKey, lockPrivateKey, unlockKey, seal, open, ITERATIONS, VERSION };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+/* ==========================================================================
    Elevate Auto Sales: site app
    Hash-routed single page: #home, #inventory, #v-<stock>, #financing,
    #about, #contact, #saved. Reads dealership details from
@@ -2118,6 +2449,9 @@ window.ELEVATE_CONFIG = {
     search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l4.5 4.5"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
     pause: '<rect x="7" y="5.5" width="3.4" height="13" rx="1"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
+    eye: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+    eyeOff: '<path d="M4 4l16 16"/><path d="M10.4 5.7A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16.6 16.6 0 0 1-2.9 3.7M6.7 6.8C4 8.5 2.5 12 2.5 12s3.5 6.5 9.5 6.5a9.2 9.2 0 0 0 4.3-1"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4.1 4.1"/>',
   };
   const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_PATHS[name]}</svg>`;
 
@@ -2137,6 +2471,9 @@ window.ELEVATE_CONFIG = {
     sort: 'newest',
     saved: readSaved(),
     routeKey: '',
+    params: new URLSearchParams(), // from the address, like #financing?car=abc123
+    creditDraft: null, // answers kept while the language switch redraws the page
+    creditDone: null, // the confirmation after an application is sent
   };
 
   function readSaved() {
@@ -2370,6 +2707,10 @@ window.ELEVATE_CONFIG = {
     const skip = $('.skip-link');
     if (skip) skip.textContent = t('skip');
     const keep = window.scrollY;
+    const credit = $('[data-credit]');
+    if (credit) {
+      state.creditDraft = { values: snapshotForm(credit), step: Number(credit.dataset.at || 1), loanEdited: !!credit.loanAmount.dataset.edited };
+    }
     renderShell();
     route({ keepScroll: true, quiet: true });
     window.scrollTo(0, keep);
@@ -3069,6 +3410,7 @@ window.ELEVATE_CONFIG = {
             <a class="btn btn--primary" href="${telHref}">${icon('phone')}<span>${esc(t('call'))}</span></a>
             <a class="btn btn--outline" href="${smsHref(intentMessage('availability', v))}">${icon('chat')}<span>${esc(t('text'))}</span></a>
           </div>
+          <a class="vdp-apply" href="#financing?car=${esc(v.id)}">${icon('lock')}<span>${esc(t('applyThisCar'))}</span></a>
           ${leadForm(v)}
         </div>
       </aside>
@@ -3138,73 +3480,267 @@ window.ELEVATE_CONFIG = {
   let fitTimer = 0;
   window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitVehicleSide, 150); });
 
-  /* ---------- Financing ---------- */
-  // Credit choices and the range shown under each (also used in lead emails).
-  const CREDIT = [['Excellent', '720 and up'], ['Good', '660 to 719'], ['Fair', '600 to 659'], ['Rebuilding', 'Below 600'], ['Not sure', 'That’s fine']];
+  /* ---------- Financing: the credit application ---------- */
+  // Five steps: you, home, income, vehicle, finish. Answers are encrypted in
+  // the shopper's browser with the dealership's public key
+  // (js/credit-crypto.js) and saved, still locked, in Supabase
+  // (supabase/credit-applications.sql). Only the manager page, with the
+  // dealership's passphrase, can open them. The alert email (FormSubmit) says
+  // only who applied and how to reach them: never the Social Security number,
+  // birth date, license, income, or address. Answers are kept in English
+  // (dropdown values), whichever language the shopper used.
   const bringList = (cls = '') => `<ul class="plain-list${cls ? ` ${cls}` : ''}">${[1, 2, 3, 4].map((i) => `<li>${esc(t(`bring${i}`))}</li>`).join('')}</ul>`;
-  const choiceCards = (name, items, requiredFirst = true) => items.map(([value, sub], i) => `<label class="choice"><input type="radio" name="${name}" value="${esc(value)}"${i === 0 && requiredFirst ? ' required' : ''}><span><strong>${esc(I.opt(value))}</strong><small>${esc(I.opt(sub))}</small></span></label>`).join('');
+
+  const US_STATES = [['AL', 'Alabama'], ['AK', 'Alaska'], ['AZ', 'Arizona'], ['AR', 'Arkansas'], ['CA', 'California'],
+    ['CO', 'Colorado'], ['CT', 'Connecticut'], ['DE', 'Delaware'], ['DC', 'District of Columbia'], ['FL', 'Florida'],
+    ['GA', 'Georgia'], ['HI', 'Hawaii'], ['ID', 'Idaho'], ['IL', 'Illinois'], ['IN', 'Indiana'], ['IA', 'Iowa'],
+    ['KS', 'Kansas'], ['KY', 'Kentucky'], ['LA', 'Louisiana'], ['ME', 'Maine'], ['MD', 'Maryland'], ['MA', 'Massachusetts'],
+    ['MI', 'Michigan'], ['MN', 'Minnesota'], ['MS', 'Mississippi'], ['MO', 'Missouri'], ['MT', 'Montana'], ['NE', 'Nebraska'],
+    ['NV', 'Nevada'], ['NH', 'New Hampshire'], ['NJ', 'New Jersey'], ['NM', 'New Mexico'], ['NY', 'New York'],
+    ['NC', 'North Carolina'], ['ND', 'North Dakota'], ['OH', 'Ohio'], ['OK', 'Oklahoma'], ['OR', 'Oregon'],
+    ['PA', 'Pennsylvania'], ['PR', 'Puerto Rico'], ['RI', 'Rhode Island'], ['SC', 'South Carolina'], ['SD', 'South Dakota'],
+    ['TN', 'Tennessee'], ['TX', 'Texas'], ['UT', 'Utah'], ['VT', 'Vermont'], ['VA', 'Virginia'], ['WA', 'Washington'],
+    ['WV', 'West Virginia'], ['WI', 'Wisconsin'], ['WY', 'Wyoming']];
+  const HOUSING = ['Rent', 'Own with mortgage', 'Own, no mortgage', 'Live with family', 'Military housing', 'Other'];
+  const WORK = ['Employed full-time', 'Employed part-time', 'Self-employed', 'Temp agency worker', 'Cash income', 'Military', 'Retired or fixed income', 'Not employed'];
+  const WORK_WITH_EMPLOYER = ['Employed full-time', 'Employed part-time', 'Self-employed', 'Temp agency worker', 'Cash income', 'Military'];
+  const PAY_FREQ = [['Weekly', 52], ['Every two weeks', 26], ['Twice a month', 24], ['Monthly', 12], ['Yearly', 1]];
+  const ACCOUNTS = ['Checking', 'Savings', 'Prepaid debit card', 'Utilities', 'Phone service', 'None'];
+  const CAR_OTHER = 'other';
+  const FIN_STEPS = ['stepYou', 'stepHome', 'stepIncome', 'stepCar', 'stepFinish'];
+  // Lenders ask where you lived before when you've been at this address less
+  // than this many years (the number on the forms Axel sent).
+  const PREV_ADDRESS_YEARS = 5;
+
+  const digitsOf = (s) => String(s ?? '').replace(/\D/g, '');
+  const amountOf = (s) => {
+    const clean = String(s ?? '').replace(/[$,\s]/g, '');
+    if (!clean) return null;
+    return /^\d+(\.\d{0,2})?$/.test(clean) ? Number(clean) : NaN;
+  };
+  const money2 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+  const pad2 = (s) => String(s).padStart(2, '0');
+  const fmtPhone = (v) => {
+    let d = digitsOf(v);
+    if (d.length === 11 && d[0] === '1') d = d.slice(1);
+    return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : String(v || '').trim();
+  };
+  const phoneOk = (v) => { const d = digitsOf(v); return d.length === 10 || (d.length === 11 && d[0] === '1'); };
+  // SSNs never start with 000, 666, or 9, and never have 00 or 0000 groups.
+  // ITINs start with 9 and have 50-65, 70-88, 90-92, or 94-99 in the middle.
+  function ssnOk(d) {
+    if (!/^\d{9}$/.test(d) || d.slice(3, 5) === '00' || d.slice(5) === '0000') return false;
+    if (d[0] === '9') {
+      const g = Number(d.slice(3, 5));
+      return (g >= 50 && g <= 65) || (g >= 70 && g <= 88) || (g >= 90 && g <= 92) || g >= 94;
+    }
+    return d.slice(0, 3) !== '000' && d.slice(0, 3) !== '666';
+  }
+  const fmtSsn = (d) => (d.length > 5 ? `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d);
+
+  // A labeled field. Hints sit under the box.
+  function fld(label, control, { optional = false, cls = '', hint = '' } = {}) {
+    return `<label class="field${cls ? ` ${cls}` : ''}"><span class="field-label">${esc(label)}${optional ? ` <span class="optional">${esc(t('optional'))}</span>` : ''}</span>${control}${hint ? `<span class="field-hint">${esc(hint)}</span>` : ''}</label>`;
+  }
+  const moneyBox = (name, required = false) => `<span class="input-affix"><span aria-hidden="true">$</span><input name="${name}" inputmode="decimal" autocomplete="off" maxlength="12" data-money${required ? ' required' : ''}></span>`;
+  function selectBox(name, items, { required = false, placeholder = '', attrs = '', label = (v) => I.opt(v) } = {}) {
+    const opts = items.map((it) => {
+      const [value, text] = Array.isArray(it) ? it : [it, label(it)];
+      return `<option value="${esc(value)}">${esc(text)}</option>`;
+    }).join('');
+    return `<select name="${name}"${required ? ' required' : ''}${attrs}>${placeholder ? `<option value="">${esc(placeholder)}</option>` : ''}${opts}</select>`;
+  }
+  const yearOptions = () => Array.from({ length: 31 }, (_, i) => [String(i), i === 30 ? '30+' : String(i)]);
+  const monthOptions = () => Array.from({ length: 12 }, (_, i) => [String(i), String(i)]);
+  function timeAt(legendKey, yearsName, monthsName, req = '') {
+    return `<fieldset class="field-group"><legend class="field-label">${esc(t(legendKey))}</legend>
+      <div class="field-row field-row--time">
+        ${fld(t('years'), selectBox(yearsName, yearOptions(), { required: true, placeholder: t('chooseOne'), attrs: req }))}
+        ${fld(t('months'), selectBox(monthsName, monthOptions()))}
+      </div></fieldset>`;
+  }
+  function cityStateZip(prefix, req = '') {
+    const n = (k) => (prefix ? `${prefix}${k[0].toUpperCase()}${k.slice(1)}` : k);
+    const auto = (a) => (prefix ? 'off' : a);
+    return `<div class="field-row field-row--csz">
+      ${fld(t('city'), `<input name="${n('city')}" required${req} maxlength="60" autocomplete="${auto('address-level2')}">`)}
+      ${fld(t('state'), selectBox(n('state'), US_STATES, { required: true, placeholder: t('chooseState'), attrs: `${req} autocomplete="${auto('address-level1')}"` }))}
+      ${fld(t('zip'), `<input name="${n('zip')}" required${req} inputmode="numeric" maxlength="5" autocomplete="${auto('postal-code')}" data-zip>`)}
+    </div>`;
+  }
+  function dobFields() {
+    const monthName = new Intl.DateTimeFormat(I.pack.locale, { month: 'long', timeZone: 'UTC' });
+    const months = Array.from({ length: 12 }, (_, i) => [String(i + 1), I.pack.locale.startsWith('es')
+      ? monthName.format(new Date(Date.UTC(2000, i, 1))).replace(/^./, (c) => c.toUpperCase())
+      : monthName.format(new Date(Date.UTC(2000, i, 1)))]);
+    const days = Array.from({ length: 31 }, (_, i) => [String(i + 1), String(i + 1)]);
+    const now = new Date().getFullYear();
+    const years = Array.from({ length: 83 }, (_, i) => [String(now - 18 - i), String(now - 18 - i)]);
+    const sel = (name, items, label, auto) => `<label class="field"><span class="sr-only">${esc(label)}</span>${selectBox(name, items, { required: true, placeholder: label, attrs: ` autocomplete="${auto}"` })}</label>`;
+    return `<fieldset class="field-group"><legend class="field-label">${esc(t('dob'))}</legend>
+      <div class="field-row field-row--dob">
+        ${sel('dobMonth', months, t('month'), 'bday-month')}
+        ${sel('dobDay', days, t('day'), 'bday-day')}
+        ${sel('dobYear', years, t('year'), 'bday-year')}
+      </div></fieldset>`;
+  }
+
+  function creditForm() {
+    const vehicles = available().slice().sort((a, b) => a.title.localeCompare(b.title));
+    const pre = byId((state.params && state.params.get('car')) || '');
+    const progress = FIN_STEPS.map((k, i) => `<li data-progress="${i + 1}"${i === 0 ? ' class="is-current" aria-current="step"' : ''}>${esc(t(k))}</li>`).join('');
+    const carOptions = vehicles.map((v) => `<option value="${esc(v.stockNumber)}" data-price="${Number(v.price) || 0}"${pre && pre.id === v.id ? ' selected' : ''}>${esc(`${v.title} ${v.trim}, ${money(v.price)}`)}</option>`).join('');
+    return `<form class="panel stepper credit-app" data-credit data-at="1" novalidate>
+      <p class="secure-note">${icon('lock')}<span>${esc(t('secureNote', { name: C.name }))}</span></p>
+      <ol class="stepper-progress" aria-label="${esc(t('progress'))}">${progress}</ol>
+      <p class="step-count" data-step-count aria-hidden="true">${esc(t('stepOf', { n: 1, total: FIN_STEPS.length, name: t(FIN_STEPS[0]) }))}</p>
+
+      <fieldset class="step-panel" data-step="1">
+        <legend class="step-legend">${esc(t('legendYou'))}</legend>
+        <p class="step-sub">${esc(t('requiredNote'))}</p>
+        <div class="field-row field-row--name">
+          ${fld(t('firstName'), '<input name="firstName" required maxlength="40" autocomplete="given-name">')}
+          ${fld(t('middleInitial'), '<input name="middleInitial" maxlength="1" autocomplete="additional-name" autocapitalize="characters" data-initial>', { optional: true, cls: 'field--mi' })}
+          ${fld(t('lastName'), '<input name="lastName" required maxlength="60" autocomplete="family-name">')}
+        </div>
+        ${fld(t('email'), '<input name="email" type="email" required maxlength="120" autocomplete="email" spellcheck="false">')}
+        <div class="field-row">
+          ${fld(t('dayPhone'), '<input name="phone" type="tel" required maxlength="20" inputmode="tel" autocomplete="tel" data-phone>')}
+          ${fld(t('eveningPhone'), '<input name="eveningPhone" type="tel" maxlength="20" inputmode="tel" autocomplete="off" data-phone>', { optional: true })}
+        </div>
+      </fieldset>
+
+      <fieldset class="step-panel" data-step="2" hidden>
+        <legend class="step-legend" data-hello="helloHome">${esc(t('helloHomeNoName'))}</legend>
+        <div class="field-row field-row--street">
+          ${fld(t('street'), '<input name="street" required maxlength="100" autocomplete="address-line1">')}
+          ${fld(t('unit'), '<input name="unit" maxlength="20" autocomplete="address-line2">', { optional: true })}
+        </div>
+        ${cityStateZip('')}
+        <div class="field-row">
+          ${fld(t('housing'), selectBox('housing', HOUSING, { required: true, placeholder: t('chooseOne') }))}
+          ${fld(t('housingPay'), moneyBox('housingPay', true), { hint: t('housingPayHint') })}
+        </div>
+        ${timeAt('timeHere', 'addrYears', 'addrMonths')}
+        <fieldset class="cond" data-cond="prev" hidden disabled>
+          ${fld(t('prevAddress'), '<input name="prevAddress" maxlength="160" autocomplete="off">', { optional: true, hint: t('prevAddressHint', { n: PREV_ADDRESS_YEARS }) })}
+        </fieldset>
+      </fieldset>
+
+      <fieldset class="step-panel" data-step="3" hidden>
+        <legend class="step-legend">${esc(t('legendIncome'))}</legend>
+        ${fld(t('workStatus'), selectBox('work', WORK, { required: true, placeholder: t('chooseOne') }), { cls: 'field--half' })}
+        <fieldset class="cond" data-cond="employer" hidden disabled>
+          <p class="field-hint" data-cash-hint hidden>${esc(t('cashHint'))}</p>
+          <div class="field-row field-row--stack">
+            ${fld(t('employer'), '<input name="employer" required data-req maxlength="80" autocomplete="organization">')}
+            ${fld(t('occupation'), '<input name="occupation" required data-req maxlength="60" autocomplete="organization-title">')}
+          </div>
+          <div class="field-row field-row--street">
+            ${fld(t('workAddress'), '<input name="workStreet" required data-req maxlength="100" autocomplete="off">')}
+            ${fld(t('workPhone'), '<input name="workPhone" type="tel" required data-req maxlength="20" inputmode="tel" autocomplete="off" data-phone>')}
+          </div>
+          ${cityStateZip('work', ' data-req')}
+          ${timeAt('timeAtJob', 'jobYears', 'jobMonths', ' data-req')}
+        </fieldset>
+        <fieldset class="cond" data-cond="source" hidden disabled>
+          ${fld(t('incomeSource'), `<input name="incomeSource" required maxlength="80" placeholder="${esc(t('incomeSourcePh'))}">`)}
+        </fieldset>
+        <fieldset class="cond" data-cond="pay" hidden disabled>
+          <div class="field-row field-row--stack">
+            ${fld(t('payFreq'), selectBox('payFreq', PAY_FREQ.map(([v]) => v), { required: true, placeholder: t('chooseOne') }))}
+            <label class="field"><span class="field-label" data-pay-label>${esc(t('payAmount'))}</span>${moneyBox('payAmount', true)}</label>
+          </div>
+          <p class="pay-monthly" data-pay-monthly aria-live="polite"></p>
+        </fieldset>
+        <div class="field-row">
+          ${fld(t('otherIncome'), moneyBox('otherIncome'), { optional: true })}
+          ${fld(t('otherSource'), `<input name="otherSource" maxlength="80" placeholder="${esc(t('otherSourcePh'))}">`, { optional: true })}
+        </div>
+        <p class="fine regb">${esc(t('regB'))}</p>
+        <fieldset class="field-group"><legend class="field-label">${esc(t('accountsQ'))} <span class="optional">${esc(t('checkAll'))}</span></legend>
+          <div class="check-grid">${ACCOUNTS.map((a) => `<label class="check"><input type="checkbox" name="accounts" value="${esc(a)}"${a === 'None' ? ' data-none' : ''}><span>${esc(I.opt(a))}</span></label>`).join('')}</div>
+        </fieldset>
+      </fieldset>
+
+      <fieldset class="step-panel" data-step="4" hidden>
+        <legend class="step-legend">${esc(t('legendCar'))}</legend>
+        ${fld(t('vehicleInterest'), `<select name="vehicle"><option value="">${esc(t('notSure'))}</option>${carOptions}<option value="${CAR_OTHER}">${esc(t('carOther'))}</option></select>`)}
+        <fieldset class="cond" data-cond="otherCar" hidden disabled>
+          <p class="field-hint">${esc(t('carOtherHint'))}</p>
+          <div class="field-row field-row--car">
+            ${fld(t('year'), '<input name="carYear" inputmode="numeric" maxlength="4" autocomplete="off">', { optional: true })}
+            ${fld(t('make'), '<input name="carMake" maxlength="40" autocomplete="off">', { optional: true })}
+            ${fld(t('model'), '<input name="carModel" maxlength="60" autocomplete="off">', { optional: true })}
+            ${fld(t('mileage'), '<input name="carMiles" inputmode="numeric" maxlength="9" autocomplete="off">', { optional: true })}
+          </div>
+        </fieldset>
+        <div class="field-row">
+          ${fld(t('downPayment'), moneyBox('down'), { optional: true })}
+          ${fld(t('loanAmount'), moneyBox('loanAmount', true), { hint: t('loanHint') })}
+        </div>
+        ${fld(t('monthlyWanted'), moneyBox('monthlyWanted'), { optional: true, cls: 'field--half' })}
+      </fieldset>
+
+      <fieldset class="step-panel" data-step="5" hidden>
+        <legend class="step-legend" data-hello="almostDone">${esc(t('almostDoneNoName'))}</legend>
+        ${dobFields()}
+        <div class="field ssn-field">
+          <label class="field-label" for="credit-ssn">${esc(t('ssn'))}</label>
+          <div class="ssn-box">
+            <input id="credit-ssn" class="is-masked" name="ssn" required inputmode="numeric" maxlength="11" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="credit-ssn-hint" data-ssn>
+            <button class="ssn-eye" type="button" aria-pressed="false" aria-controls="credit-ssn" aria-label="${esc(t('showNumber'))}" data-ssn-toggle>${icon('eye')}</button>
+          </div>
+          <span class="field-hint" id="credit-ssn-hint">${esc(t('ssnHint'))}</span>
+        </div>
+        <label class="check"><input type="checkbox" name="noSsn" value="Yes" data-no-ssn><span>${esc(t('noSsn'))}</span></label>
+        <p class="no-ssn-note" data-no-ssn-note hidden>${esc(t('noSsnNote'))}</p>
+        <fieldset class="field-group"><legend class="field-label">${esc(t('license'))} <span class="optional">${esc(t('optional'))}</span></legend>
+          <div class="field-row field-row--dl">
+            ${fld(t('licenseNumber'), '<input name="dlNumber" maxlength="20" autocomplete="off" spellcheck="false" autocapitalize="characters">')}
+            ${fld(t('licenseState'), selectBox('dlState', US_STATES, { placeholder: t('chooseState') }))}
+            ${fld(t('licenseExp'), '<input name="dlExp" type="date" min="1990-01-01" max="2099-12-31" autocomplete="off">')}
+          </div>
+        </fieldset>
+        <fieldset class="terms-box">
+          <legend class="field-label">${esc(t('termsLegend'))}</legend>
+          <p>${esc(t('terms1', { name: C.name }))}</p>
+          <p>${esc(t('terms2', { name: C.name }))}</p>
+          <p>${withLegalLinks('terms3')}</p>
+          <label class="check check--strong"><input type="checkbox" name="creditConsent" value="Yes" required><span>${esc(t('termsAccept'))}</span></label>
+        </fieldset>
+        ${smsConsent()}
+      </fieldset>
+      ${honeypot()}
+      <p class="form-error" data-form-error role="alert" hidden></p>
+      <div class="step-nav">
+        <button class="btn btn--outline" type="button" data-step-back hidden>${esc(t('stepBack'))}</button>
+        <button class="btn btn--primary" type="button" data-step-next>${esc(t('continue'))}</button>
+        <button class="btn btn--primary" type="submit" data-step-submit hidden>${icon('lock')}<span>${esc(t('submitApp'))}</span></button>
+      </div>
+    </form>`;
+  }
+
+  const creditDoneMarkup = (d) => `<div class="panel form-done" role="status" tabindex="-1" data-credit-done>
+      <span class="done-icon">${icon('check')}</span>
+      <h2 class="form-h">${esc(t('appDoneT'))}</h2>
+      <p>${esc(t('appDoneB', { name: d.name, phone: d.phone }))}</p>
+      <p class="ref-line">${esc(t('appRef'))} <strong>${esc(d.ref)}</strong></p>
+      ${d.preview ? `<p class="preview-note">${esc(t('previewNote', { email: C.email }))}</p>` : ''}
+      <a class="btn btn--outline" href="#inventory">${esc(t('browse'))}</a>
+    </div>`;
 
   function viewFinancing() {
-    const vehicles = available().slice().sort((a, b) => a.title.localeCompare(b.title));
-    const opt = t('optional');
     return `
     ${pageTop(t('finTitle'), t('finSub'))}
     <div class="wrap fin">
-      <div class="fin-main">
-        <form class="panel stepper" data-lead="prequal" data-stepper novalidate>
-          <ol class="stepper-progress" aria-label="${esc(t('progress'))}">
-            <li class="is-current" data-progress="1">${esc(t('stepAbout'))}</li>
-            <li data-progress="2">${esc(t('stepBudget'))}</li>
-            <li data-progress="3">${esc(t('stepVehicle'))}</li>
-          </ol>
-          <fieldset class="step-panel" data-step="1">
-            <legend class="step-legend">${esc(t('legendAbout'))}</legend>
-            <div class="field-row">
-              <label class="field"><span class="field-label">${esc(t('firstName'))}</span><input name="firstName" required autocomplete="given-name"></label>
-              <label class="field"><span class="field-label">${esc(t('lastName'))}</span><input name="lastName" required autocomplete="family-name"></label>
-            </div>
-            <div class="field-row">
-              <label class="field"><span class="field-label">${esc(t('phone'))}</span><input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
-              <label class="field"><span class="field-label">${esc(t('email'))}</span><input name="email" type="email" required autocomplete="email"></label>
-            </div>
-            <label class="field field--short"><span class="field-label">${esc(t('zip'))}</span><input name="zip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="postal-code"></label>
-          </fieldset>
-          <fieldset class="step-panel" data-step="2" hidden>
-            <legend class="step-legend">${esc(t('legendBudget'))}</legend>
-            <div class="field-row">
-              <label class="field"><span class="field-label">${esc(t('employment'))}</span>
-                <select name="employment" required><option value="">${esc(t('chooseOne'))}</option>${options(['Employed full-time', 'Employed part-time', 'Self-employed', 'Retired', 'Other'], '', I.opt)}</select></label>
-              <label class="field"><span class="field-label">${esc(t('income'))}</span>
-                <select name="income" required><option value="">${esc(t('chooseRange'))}</option>${options(['Under $2,000', '$2,000 to $3,000', '$3,000 to $4,500', '$4,500 to $6,000', 'Over $6,000'], '', I.opt)}</select></label>
-            </div>
-            <fieldset class="field"><legend class="field-label">${esc(t('creditQ'))}</legend>
-              <div class="choice-grid">${choiceCards('credit', CREDIT)}</div></fieldset>
-            <label class="field field--short"><span class="field-label">${esc(t('downPayment'))}</span>
-              <select name="down"><option value="">${esc(t('notSure'))}</option>${options(['Under $500', '$500 to $1,500', '$1,500 to $3,000', 'Over $3,000'], '', I.opt)}</select></label>
-          </fieldset>
-          <fieldset class="step-panel" data-step="3" hidden>
-            <legend class="step-legend">${esc(t('legendVehicle'))}</legend>
-            <label class="field"><span class="field-label">${esc(t('vehicleInterest'))}</span>
-              <select name="vehicle"><option value="">${esc(t('notSure'))}</option>${vehicles.map((v) => `<option value="${esc(v.stockNumber)}">${esc(`${v.title} ${v.trim}, ${money(v.price)}`)}</option>`).join('')}</select></label>
-            <label class="field"><span class="field-label">${esc(t('anythingElse'))} <span class="optional">${esc(opt)}</span></span><textarea name="notes" rows="3"></textarea></label>
-            <label class="check"><input type="checkbox" name="consent" required><span>${esc(t('consentFin', { name: C.name }))}</span></label>
-            ${smsConsent()}
-          </fieldset>
-          ${honeypot()}
-          <p class="form-error" data-form-error hidden></p>
-          <div class="step-nav">
-            <button class="btn btn--outline" type="button" data-step-back hidden>${esc(t('stepBack'))}</button>
-            <button class="btn btn--primary" type="button" data-step-next>${esc(t('continue'))}</button>
-            <button class="btn btn--primary" type="submit" data-step-submit hidden>${esc(t('sendInfo'))}</button>
-          </div>
-        </form>
-      </div>
+      <div class="fin-main">${state.creditDone ? creditDoneMarkup(state.creditDone) : creditForm()}</div>
       <aside class="fin-aside">
         <h2 class="aside-h">${esc(t('bring'))}</h2>
         ${bringList()}
         <h2 class="aside-h">${esc(t('questions'))}</h2>
         <div class="faq">
-          ${[1, 2, 3].map((i) => `<details><summary>${esc(t(`faq${i}q`))}</summary><p>${esc(t(`faq${i}a`))}</p></details>`).join('')}
+          ${[1, 2, 3, 4].map((i) => `<details><summary>${esc(t(`faq${i}q`))}</summary><p>${esc(t(`faq${i}a`))}</p></details>`).join('')}
         </div>
       </aside>
     </div>
@@ -3217,12 +3753,106 @@ window.ELEVATE_CONFIG = {
     </section>`;
   }
 
+  // Show or hide a group of follow-up questions. Hidden groups are disabled,
+  // so they're skipped when checking answers and left out of the application.
+  function setCond(form, key, on) {
+    const box = $(`[data-cond="${key}"]`, form);
+    if (box) { box.hidden = !on; box.disabled = !on; }
+  }
+
+  function syncCredit(form) {
+    const years = form.addrYears.value;
+    setCond(form, 'prev', years !== '' && Number(years) < PREV_ADDRESS_YEARS);
+    const work = form.work.value;
+    const cash = work === 'Cash income';
+    setCond(form, 'employer', WORK_WITH_EMPLOYER.includes(work));
+    $$('[data-req]', form).forEach((el) => { el.required = !cash; });
+    $('[data-cash-hint]', form).hidden = !cash;
+    setCond(form, 'source', work === 'Retired or fixed income');
+    setCond(form, 'pay', !!work && work !== 'Not employed');
+    $('[data-pay-label]', form).textContent = t(form.payFreq.value === 'Yearly' ? 'payAmountYear' : 'payAmount');
+    const freq = PAY_FREQ.find(([v]) => v === form.payFreq.value);
+    const pay = amountOf(form.payAmount.value);
+    $('[data-pay-monthly]', form).textContent = freq && pay > 0 && !form.payAmount.disabled ? t('payMonthly', { amount: money((pay * freq[1]) / 12) }) : '';
+    setCond(form, 'otherCar', form.vehicle.value === CAR_OTHER);
+    const noSsn = form.noSsn.checked;
+    form.ssn.disabled = noSsn;
+    $('.ssn-field', form).classList.toggle('is-off', noSsn);
+    $('[data-ssn-toggle]', form).disabled = noSsn;
+    $('[data-no-ssn-note]', form).hidden = !noSsn;
+  }
+
+  // Friendly messages for answers the browser can't check on its own.
+  function checkCredit(form) {
+    $$('[data-phone]', form).forEach((el) => el.setCustomValidity(el.value.trim() && !phoneOk(el.value) ? t('vPhone') : ''));
+    $$('[data-zip]', form).forEach((el) => el.setCustomValidity(el.value && !/^\d{5}$/.test(el.value) ? t('vZip') : ''));
+    $$('[data-money]', form).forEach((el) => { const a = amountOf(el.value); el.setCustomValidity(Number.isNaN(a) || a > 10000000 ? t('vMoney') : ''); });
+    const ssn = form.ssn;
+    ssn.setCustomValidity(!ssn.disabled && ssn.value && !ssnOk(digitsOf(ssn.value)) ? t('vSsn') : '');
+    const y = Number(form.dobYear.value);
+    const m = Number(form.dobMonth.value);
+    const d = Number(form.dobDay.value);
+    let dobMsg = '';
+    if (y && m && d) {
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      if (dt.getUTCMonth() !== m - 1) dobMsg = t('vDate');
+      else {
+        const now = new Date();
+        const age = now.getFullYear() - y - ((now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) ? 1 : 0);
+        if (age < 18) dobMsg = t('vAge');
+      }
+    }
+    form.dobDay.setCustomValidity(dobMsg);
+  }
+
+  function suggestLoan(form) {
+    const loan = form.loanAmount;
+    if (loan.dataset.edited) return;
+    const opt = form.vehicle.selectedOptions[0];
+    const price = opt ? Number(opt.dataset.price || 0) : 0;
+    if (!price) {
+      if (loan.dataset.auto) { loan.value = ''; delete loan.dataset.auto; }
+      return;
+    }
+    const down = amountOf(form.down.value);
+    loan.value = money2.format(Math.max(0, price - (down > 0 ? down : 0)));
+    loan.dataset.auto = '1';
+  }
+
+  // Keeps typed answers when the language switch redraws the page.
+  function snapshotForm(form) {
+    return $$('input, select, textarea', form).filter((el) => el.name && el.name !== '_honey')
+      .map((el) => (el.type === 'checkbox' || el.type === 'radio' ? [el.name, el.value, el.checked] : [el.name, el.value]));
+  }
+  function restoreForm(form, snap) {
+    snap.forEach(([name, value, checked]) => {
+      $$(`[name="${CSS.escape(name)}"]`, form).forEach((el) => {
+        if (el.type === 'checkbox' || el.type === 'radio') { if (el.value === value) el.checked = !!checked; } else el.value = value;
+      });
+    });
+  }
+
   function afterFinancing() {
-    const form = $('[data-stepper]');
+    wireCalcs();
+    const form = $('[data-credit]');
+    if (!form) return;
+    // Web Crypto, and so the application, only works on the secure address.
+    if (location.protocol === 'http:' && !isLocal) {
+      location.replace(`https://${location.host}${location.pathname}${location.search}${location.hash}`);
+      return;
+    }
+    const panels = $$('.step-panel', form);
+    const total = panels.length;
     let step = 1;
-    const panels = $$('[data-step]', form);
-    const show = (n) => {
+
+    const hello = () => {
+      const name = form.firstName.value.trim();
+      $$('[data-hello]', form).forEach((el) => { el.textContent = name ? t(el.dataset.hello, { name }) : t(`${el.dataset.hello}NoName`); });
+    };
+    const show = (n, { focus = true } = {}) => {
       step = n;
+      form.dataset.at = String(n);
+      hello();
       panels.forEach((p) => { p.hidden = Number(p.dataset.step) !== n; });
       $$('[data-progress]', form).forEach((li) => {
         const k = Number(li.dataset.progress);
@@ -3230,28 +3860,253 @@ window.ELEVATE_CONFIG = {
         li.classList.toggle('is-done', k < n);
         if (k === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
       });
+      $('[data-step-count]', form).textContent = t('stepOf', { n, total, name: t(FIN_STEPS[n - 1]) });
       $('[data-step-back]', form).hidden = n === 1;
-      $('[data-step-next]', form).hidden = n === panels.length;
-      $('[data-step-submit]', form).hidden = n !== panels.length;
-      const first = $(`[data-step="${n}"] input, [data-step="${n}"] select`, form);
-      if (first) first.focus({ preventScroll: true });
-      form.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      $('[data-step-next]', form).hidden = n === total;
+      $('[data-step-submit]', form).hidden = n !== total;
+      $('[data-form-error]', form).hidden = true;
+      if (focus) {
+        const first = $(`.step-panel[data-step="${n}"] :is(input, select):not([disabled]):not([type="hidden"])`, form);
+        if (first) first.focus({ preventScroll: true });
+        form.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }
     };
-    const valid = (n) => {
-      const fields = $$(`[data-step="${n}"] input, [data-step="${n}"] select, [data-step="${n}"] textarea`, form);
-      const bad = fields.find((f) => !f.checkValidity());
-      if (bad) { bad.reportValidity(); return false; }
-      return true;
+    const valid = (n, report = true) => {
+      syncCredit(form);
+      checkCredit(form);
+      const bad = $$(`.step-panel[data-step="${n}"] :is(input, select, textarea)`, form).find((f) => !f.disabled && !f.checkValidity());
+      if (bad && report) bad.reportValidity();
+      return !bad;
     };
+
+    form.addEventListener('input', (e) => {
+      const el = e.target;
+      if (el.matches('[data-ssn]')) el.value = fmtSsn(digitsOf(el.value).slice(0, 9));
+      else if (el.matches('[data-zip]')) el.value = digitsOf(el.value).slice(0, 5);
+      else if (el.matches('[data-initial]')) el.value = el.value.replace(/[^\p{L}]/gu, '').slice(0, 1).toUpperCase();
+      else if (el.matches('[data-money]')) {
+        el.value = el.value.replace(/[^0-9.,]/g, '');
+        if (el.name === 'loanAmount') { el.dataset.edited = el.value ? '1' : ''; delete el.dataset.auto; }
+      }
+      if (el.name === 'down') suggestLoan(form);
+      if (el.name === 'payAmount') syncCredit(form);
+      if (el.validity && el.validity.customError) checkCredit(form);
+    });
+    form.addEventListener('change', (e) => {
+      const el = e.target;
+      if (el.matches('[data-none]') && el.checked) $$('[name="accounts"]:not([data-none])', form).forEach((b) => { b.checked = false; });
+      else if (el.name === 'accounts' && el.checked) $('[data-none]', form).checked = false;
+      if (el.name === 'vehicle') suggestLoan(form);
+      syncCredit(form);
+    });
+    form.addEventListener('focusout', (e) => {
+      const el = e.target;
+      if (el.matches('[data-money]')) { const a = amountOf(el.value); if (a !== null && !Number.isNaN(a)) el.value = money2.format(a); }
+      if (el.matches('[data-phone]') && phoneOk(el.value)) el.value = fmtPhone(el.value);
+    });
+    $('[data-ssn-toggle]', form).addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      const showing = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(showing));
+      btn.setAttribute('aria-label', t(showing ? 'hideNumber' : 'showNumber'));
+      btn.innerHTML = icon(showing ? 'eyeOff' : 'eye');
+      form.ssn.classList.toggle('is-masked', !showing);
+    });
     $('[data-step-next]', form).addEventListener('click', () => { if (valid(step)) show(step + 1); });
     $('[data-step-back]', form).addEventListener('click', () => show(step - 1));
     form.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && e.target.tagName === 'INPUT' && step < panels.length) {
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && step < total) {
         e.preventDefault();
         if (valid(step)) show(step + 1);
       }
     });
-    wireCalcs();
+    form.addEventListener('submit', (e) => submitCredit(e, form, { show, valid, total }));
+
+    if (state.creditDraft) {
+      restoreForm(form, state.creditDraft.values);
+      if (state.creditDraft.loanEdited) form.loanAmount.dataset.edited = '1';
+      const at = state.creditDraft.step;
+      state.creditDraft = null;
+      syncCredit(form);
+      show(at, { focus: false });
+    } else {
+      suggestLoan(form);
+      syncCredit(form);
+    }
+  }
+
+  // Everything the dealer needs, in one object. It's encrypted before it
+  // leaves the browser; dropdown answers stay in English for the records.
+  function creditPayload(form) {
+    const fd = new FormData(form);
+    const g = (k) => String(fd.get(k) ?? '').trim();
+    const amt = (k) => { const a = amountOf(fd.get(k)); return a === null || Number.isNaN(a) ? null : a; };
+    const int = (k) => (g(k) === '' ? null : Number(g(k)));
+    const freq = PAY_FREQ.find(([v]) => v === g('payFreq'));
+    const pay = amt('payAmount');
+    const ssn = digitsOf(fd.get('ssn'));
+    const car = g('vehicle');
+    const v = car && car !== CAR_OTHER ? state.inventory.find((x) => x.stockNumber === car) : null;
+    const terms = ['terms1', 'terms2', 'terms3'].map((k) => consentWording(k)).join('\n\n');
+    return {
+      v: 1,
+      submittedAt: new Date().toISOString(),
+      submittedAtChicago: sentAt(),
+      language: I.lang,
+      page: location.href,
+      applicant: {
+        firstName: g('firstName'),
+        middleInitial: g('middleInitial'),
+        lastName: g('lastName'),
+        email: g('email'),
+        phone: fmtPhone(g('phone')),
+        eveningPhone: g('eveningPhone') ? fmtPhone(g('eveningPhone')) : '',
+        dateOfBirth: `${g('dobYear')}-${pad2(g('dobMonth'))}-${pad2(g('dobDay'))}`,
+        idType: ssn ? (ssn[0] === '9' ? 'ITIN' : 'SSN') : 'None',
+        ssn,
+        license: { number: g('dlNumber').toUpperCase(), state: g('dlState'), expires: g('dlExp') },
+      },
+      residence: {
+        street: g('street'), unit: g('unit'), city: g('city'), state: g('state'), zip: g('zip'),
+        housing: g('housing'), monthlyPayment: amt('housingPay'),
+        years: int('addrYears'), months: int('addrMonths'), previousAddress: g('prevAddress'),
+      },
+      employment: {
+        status: g('work'), employer: g('employer'), occupation: g('occupation'),
+        phone: g('workPhone') ? fmtPhone(g('workPhone')) : '',
+        street: g('workStreet'), city: g('workCity'), state: g('workState'), zip: g('workZip'),
+        years: int('jobYears'), months: int('jobMonths'), incomeSource: g('incomeSource'),
+      },
+      income: {
+        payFrequency: freq ? freq[0] : '',
+        payAmount: pay,
+        monthlyGross: freq && pay ? Math.round((pay * freq[1] * 100) / 12) / 100 : null,
+        otherMonthly: amt('otherIncome'),
+        otherSource: g('otherSource'),
+      },
+      accounts: fd.getAll('accounts').map(String),
+      vehicle: v
+        ? { fromInventory: true, stockNumber: v.stockNumber, vin: v.vin, year: v.year, make: v.make, model: v.model, trim: v.trim, price: v.price, mileage: v.mileage }
+        : (car === CAR_OTHER ? { fromInventory: false, year: g('carYear'), make: g('carMake'), model: g('carModel'), mileage: g('carMiles') } : null),
+      loan: { amount: amt('loanAmount'), downPayment: amt('down'), monthlyPayment: amt('monthlyWanted') },
+      consent: {
+        creditAuthorization: fd.get('creditConsent') === 'Yes',
+        creditWording: terms,
+        smsTransactional: !!fd.get('smsTransactional'),
+        smsMarketing: !!fd.get('smsMarketing'),
+        smsTransactionalWording: fd.get('smsTransactional') ? consentWording('smsTransactional') : '',
+        smsMarketingWording: fd.get('smsMarketing') ? consentWording('smsMarketing') : '',
+      },
+    };
+  }
+
+  /* ---------- Database calls for the application ---------- */
+  const DB_URL = String(C.supabaseUrl || '').trim().replace(/\/+$/, '');
+  const DB_KEY = String(C.supabaseKey || '').trim();
+
+  async function dbRpc(fn, args) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    try {
+      const res = await fetch(`${DB_URL}/rest/v1/rpc/${fn}`, {
+        method: 'POST',
+        headers: { apikey: DB_KEY, Authorization: `Bearer ${DB_KEY}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(args || {}),
+        cache: 'no-store',
+        signal: ctrl.signal,
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        const err = new Error((body && body.message) || `Database responded with status ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      return body;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function lockAndSave(payload) {
+    const fail = (code) => Object.assign(new Error(code), { code });
+    if (!window.ElevateCrypto || !window.ElevateCrypto.available()) throw fail('insecure');
+    if (!DB_URL || !DB_KEY) throw fail('nokey');
+    const save = async () => {
+      const keys = await dbRpc('credit_app_public_key', {});
+      const key = Array.isArray(keys) ? keys[0] : null;
+      if (!key || !key.public_key) throw fail('nokey');
+      const sealed = await window.ElevateCrypto.seal(key.public_key, payload);
+      return dbRpc('submit_credit_application', {
+        p_key_id: key.id, p_wrapped_key: sealed.wrapped_key, p_iv: sealed.iv, p_ciphertext: sealed.ciphertext, p_lang: I.lang,
+      });
+    };
+    try {
+      return await save();
+    } catch (err) {
+      // The dealership changed its key between loading the key and saving: try once more.
+      if (/old or unknown key/i.test(err.message)) return save();
+      throw err;
+    }
+  }
+
+  async function submitCredit(e, form, ctl) {
+    e.preventDefault();
+    if (form.dataset.busy) return;
+    for (let n = 1; n <= ctl.total; n += 1) {
+      if (!ctl.valid(n, false)) { ctl.show(n, { focus: false }); ctl.valid(n, true); return; }
+    }
+    const err = $('[data-form-error]', form);
+    const submit = $('[data-step-submit]', form);
+    const label = submit.innerHTML;
+    const trapped = !!(form._honey && form._honey.value);
+    const payload = creditPayload(form);
+    // Only who applied and how to reach them goes in the alert email.
+    const notice = {
+      firstName: payload.applicant.firstName,
+      lastName: payload.applicant.lastName,
+      phone: payload.applicant.phone,
+      email: payload.applicant.email,
+      vehicle: payload.vehicle && payload.vehicle.fromInventory ? payload.vehicle.stockNumber : '',
+      vehicleText: payload.vehicle && !payload.vehicle.fromInventory ? [payload.vehicle.year, payload.vehicle.make, payload.vehicle.model].filter(Boolean).join(' ') : '',
+      smsTransactional: payload.consent.smsTransactional ? 'Yes' : '',
+      smsMarketing: payload.consent.smsMarketing ? 'Yes' : '',
+    };
+    form.dataset.busy = '1';
+    submit.disabled = true;
+    submit.textContent = t('sendingApp');
+    err.hidden = true;
+    try {
+      let ref;
+      const preview = previewMode();
+      if (trapped) {
+        ref = `EA-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+      } else if (preview) {
+        await wait(600);
+        ref = 'EA-PREVIEW';
+        console.info('[Preview] Nothing was sent. On the live site the application is encrypted and saved for the manager page, and this alert email goes to the dealership:', leadEmail('credit', { ...notice, ref }, form));
+      } else {
+        ref = await lockAndSave(payload);
+        try {
+          await Promise.race([sendLead('credit', { ...notice, ref }, form), wait(6000)]);
+        } catch (mailErr) {
+          console.warn('[Credit] The application is saved, but the alert email failed:', mailErr);
+        }
+      }
+      state.creditDone = { name: payload.applicant.firstName, phone: payload.applicant.phone, ref, preview: preview && !trapped };
+      form.insertAdjacentHTML('afterend', creditDoneMarkup(state.creditDone));
+      form.remove();
+      const done = $('[data-credit-done]');
+      done.focus({ preventScroll: true });
+      done.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } catch (ex) {
+      if (ex.code) console.warn('[Credit]', ex.message); else console.error(ex);
+      delete form.dataset.busy;
+      submit.disabled = false;
+      submit.innerHTML = label;
+      const key = ex.code === 'nokey' ? 'appErrNoKey' : ex.code === 'insecure' ? 'appErrBrowser' : /too many/i.test(ex.message) ? 'appErrBusy' : 'appErrSend';
+      err.textContent = t(key, { phone: C.phoneDisplay });
+      err.hidden = false;
+    }
   }
 
   /* ---------- About ---------- */
@@ -3387,17 +4242,19 @@ window.ELEVATE_CONFIG = {
   const honeypot = () => '<input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">';
 
   const FORM_NAMES = {
-    prequal: 'Financing application',
+    credit: 'Credit application',
     availability: 'Vehicle question',
     'test-drive': 'Test drive request',
     financing: 'Financing question',
     contact: 'Contact message',
   };
   const sentAt = () => `${new Intl.DateTimeFormat('en-US', { timeZone: C.timeZone, dateStyle: 'medium', timeStyle: 'short' }).format(new Date())} (Chicago time)`;
+  // The manager page's Applications screen, on whatever address the site is on.
+  const managerUrl = () => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}manager/#applications`;
 
   function leadVehicle(kind, data, form) {
     if (form.dataset.vehicle) return byId(form.dataset.vehicle) || null;
-    if (kind === 'prequal' && data.vehicle) return state.inventory.find((v) => v.stockNumber === data.vehicle) || null;
+    if (kind === 'credit' && data.vehicle) return state.inventory.find((v) => v.stockNumber === data.vehicle) || null;
     return null;
   }
 
@@ -3407,7 +4264,7 @@ window.ELEVATE_CONFIG = {
     const v = leadVehicle(kind, data, form);
     const car = v ? `${v.year} ${v.make} ${v.model}` : '';
     const subject = {
-      prequal: `Financing application from ${name}${car ? ` (${car})` : ''}`,
+      credit: `Credit application from ${name}${car ? ` (${car})` : ''}, ${data.ref}`,
       availability: `${name} asked about the ${car}`,
       'test-drive': `Test drive request: ${car}, ${data.day} at ${data.time}`,
       financing: `${name} asked about financing the ${car}`,
@@ -3429,17 +4286,13 @@ window.ELEVATE_CONFIG = {
     // FormSubmit sets Reply-To from a field named "email", so Reply answers the customer.
     if (data.email) { mail._replyto = data.email.trim(); row('email', data.email); }
 
-    if (kind === 'prequal') {
-      const credit = CREDIT.find(([value]) => value === data.credit);
-      row('ZIP code', data.zip);
-      row('Employment', data.employment);
-      row('Monthly income', data.income);
-      row('Credit', credit && credit[0] !== 'Not sure' ? `${credit[0]} (${credit[1]})` : data.credit);
-      row('Down payment', data.down || 'Not sure yet');
-      row('Vehicle', vehicleLine || 'Not sure yet');
+    if (kind === 'credit') {
+      // Never the SSN, birth date, license, income, or address: email isn't
+      // a safe place for them. The full application waits, locked, on the manager page.
+      row('Reference', data.ref);
+      row('Vehicle', vehicleLine || data.vehicleText || 'Not sure yet');
       if (v) row('VIN', v.vin);
-      row('Notes', data.notes);
-      row('Agreed to be contacted', data.consent ? 'Yes' : '');
+      row('Full application', `Locked for privacy. To read it, sign in at ${managerUrl()} and unlock it with the application passphrase. This email never includes the Social Security number, birth date, license, income, or address.`);
     } else if (kind === 'contact') {
       row('Best way to reach', data.contactBy);
       row('Message', data.message);
@@ -3510,7 +4363,6 @@ window.ELEVATE_CONFIG = {
       financing: ['sentFinT', 'sentFinB', { name, vehicle }],
       // No text reply without the transactional box, even if they picked "Text".
       contact: ['sentContactT', 'sentContactB', { name, method: t(data.contactBy === 'Text' && !data.smsTransactional ? 'methodNoText' : (METHOD_KEY[data.contactBy] || 'methodPhone')) }],
-      prequal: ['sentPrequalT', 'sentPrequalB', { name, phone: data.phone || '' }],
     }[kind] || ['sentDefaultT', 'sentDefaultB', {}];
     return [t(map[0]), t(map[1], map[2])];
   }
@@ -3581,7 +4433,10 @@ window.ELEVATE_CONFIG = {
   }
 
   function route({ initial = false, keepScroll = false, quiet = false } = {}) {
-    const name = decodeURIComponent(location.hash.replace(/^#/, '')) || 'home';
+    const [path, query = ''] = decodeURIComponent(location.hash.replace(/^#/, '')).split('?');
+    const name = path || 'home';
+    state.params = new URLSearchParams(query);
+    if (name !== 'financing') { state.creditDone = null; state.creditDraft = null; }
     teardownHero();
     closeMenu();
     closeSearch(false);

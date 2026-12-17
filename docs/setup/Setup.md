@@ -26,6 +26,8 @@ removed on the manager page (`/manager/`) and stored in Supabase; see
 | `data/inventory.json` | Fallback car list (empty), used only until the manager database is connected. |
 | `manager/` | The manager page: sign in, add and edit cars, upload photos, mark cars sold. |
 | `supabase/setup.sql` | One-time database setup for the manager page (tables, rules, photo storage). |
+| `supabase/credit-applications.sql` | One-time database setup for credit applications (run after `setup.sql`). |
+| `js/credit-crypto.js` | Encrypts credit applications in the shopper's browser and opens them on the manager page. |
 | `.github/workflows/keep-alive.yml` | Reads the car list every few days so the free database never pauses. |
 | `js/app.js` | Pages (hash routes), filters, vehicle pages, forms, calculator, saved vehicles. |
 | `js/brand.js` | The logo and the grey photo and map placeholders. |
@@ -85,6 +87,8 @@ The dealership adds, edits, and removes cars at **/manager/** on the website
    tap **Save and publish**. The car is on the site right away.
 4. **Mark sold** takes a car off the site and keeps it under "Sold" (it can go
    back on sale). **Delete**, inside Edit, removes the car and its photos for good.
+5. **Credit applications**, the second tab, is where applications from the
+   Financing page are read (see "Credit applications" below).
 
 Photos are shrunk on the phone before uploading (1600px, plus a small copy for
 lists), and the first photo is the main one. The stock number defaults to the
@@ -201,10 +205,83 @@ The video plays muted on a loop, has a Pause button, pauses when scrolled out
 of view, and doesn't autoplay for visitors with reduced motion or data saver
 turned on. If the file can't be loaded, the placeholder comes back.
 
+## Credit applications
+
+The Financing page is a five-step credit application: the shopper, their home,
+work and income, the vehicle and loan, then date of birth, Social Security
+number or ITIN, driver's license, and the credit authorization. It has every
+question from the two applications Axel sent (his Credit Acceptance link at
+startyourcreditapproval.com and Manny Trucks' carsforsale.com form), in English
+and Spanish, except the fax number and trade-in details (the dealership
+doesn't take trade-ins). "Apply for financing" on each vehicle page opens it
+with that car picked.
+
+**How it stays private.** Applications hold Social Security numbers, so they
+never go through email or FormSubmit.
+
+1. In the shopper's browser, the answers are encrypted with the dealership's
+   public key (`js/credit-crypto.js`: AES-256-GCM, with the AES key locked by
+   RSA-OAEP 3072). Only the matching private key can open them.
+2. The locked application is saved in Supabase through
+   `submit_credit_application()`. Shoppers can't read anything back.
+3. The private key is stored locked with the dealership's passphrase
+   (PBKDF2-SHA-256, 600,000 rounds). The passphrase is never stored or sent
+   anywhere. Reading an application takes a manager login **and** the
+   passphrase, so the database, a leaked key, a backup, or someone with the
+   Supabase dashboard (including the developer) sees only scrambled text.
+4. FormSubmit sends a short alert to elevatellc47@gmail.com: name, phone,
+   email, vehicle, a reference number like `EA-7K3M9Q`, and the text message
+   consent. Never the SSN, birth date, license, address, employer, or income.
+5. On the manager page, **Credit applications** asks for the passphrase,
+   opens the applications in the page's memory only, and locks again on
+   reload, sign-out, **Lock**, or after 15 minutes without activity. Each
+   application shows everything the shopper entered, with the SSN hidden
+   until **Show** is tapped, plus **Call**, **Email**, **Print**, and the exact
+   consent wording they agreed to. **Text** shows only when they agreed to
+   transactional texts.
+
+**Setup (once, about 10 minutes):**
+
+1. Supabase **SQL Editor > New query**: paste all of
+   `supabase/credit-applications.sql` and click **Run**.
+2. Upload the updated site files to GitHub (or push), and wait a few minutes
+   for GitHub Pages.
+3. With Axel, open `/manager/`, sign in, tap **Credit applications**, and have
+   **him** type a passphrase (12+ characters; a short sentence works). He
+   writes it down and keeps it at the dealership. Only people who know it can
+   read applications, so you don't need to know it.
+4. Send a test application from the Financing page, check the alert email,
+   open it on the manager page, then delete it.
+
+Until step 3 is done, the Financing page shows "Online applications aren't
+available right now" with the phone number instead of failing silently.
+
+**Passphrase:** **Change the passphrase** (under the list) keeps every
+application readable. If it's forgotten, **Forgot the passphrase?** starts
+over with a new one: new applications use it, and older ones stay locked
+unless the old passphrase turns up. Nobody can recover a lost passphrase.
+
+**Keeping and deleting:** federal rules (Regulation B) generally require
+dealers who arrange financing to keep credit applications for 25 months after
+the credit decision. Delete them on the manager page after that, or right away
+if they're tests or spam.
+
+**Safeguards Rule:** the FTC's Safeguards Rule covers dealers that arrange
+financing. It requires customer information to be encrypted in transit and at
+rest (this setup does both) and multi-factor authentication for anyone who
+can get to it. Supabase supports authenticator-app sign-in for the manager
+login if Axel wants to add it, and his email should have two-step
+verification on.
+
+**Limits:** the database accepts at most 30 applications in any 10 minutes
+(a bot guard). Answers are stored in English (dropdown values), with the
+shopper's language noted.
+
 ## Form emails
 
-Every form (financing application, vehicle questions, test drives, contact)
-is emailed to elevatellc47@gmail.com through [FormSubmit](https://formsubmit.co),
+Every form (vehicle questions, test drives, contact) is emailed to
+elevatellc47@gmail.com through [FormSubmit](https://formsubmit.co), and credit
+applications send a short alert there (see "Credit applications"),
 a free form-to-email service that needs no account. The address is in
 `leadEndpoint` in `js/config.js`.
 
@@ -215,15 +292,14 @@ a free form-to-email service that needs no account. The address is in
   spam folder the first time and mark the email "Not spam". Changing the
   address means activating again.
 - **What arrives:** a table with one row per answer, in English even when the
-  visitor used Spanish. Financing applications include name, phone, email,
-  ZIP code, employment, monthly income, credit range, down payment, the
-  vehicle with stock number, price, and VIN, notes, and contact consent. Every
-  email also lists the language, the page, and the time sent (Chicago time),
-  and a "Text messages" row saying whether the customer agreed to texts (see
-  "Text messages").
-  Subjects say what it is, like "Financing application from Jane Doe (2015
-  Chevrolet Tahoe)", and Spanish ones end in "(en español)". Reply goes
-  straight to the customer when they gave an email.
+  visitor used Spanish. Credit application alerts include only the name,
+  phone, email, vehicle (stock number, price, VIN), reference number, and a
+  link to the manager page. Every email also lists the language, the page,
+  and the time sent (Chicago time), and a "Text messages" row saying whether
+  the customer agreed to texts (see "Text messages").
+  Subjects say what it is, like "Credit application from Jane Doe (2015
+  Chevrolet Tahoe), EA-7K3M9Q", and Spanish ones end in "(en español)".
+  Reply goes straight to the customer when they gave an email.
 - **When nothing sends:** in the `--preview` build, in a file opened from the
   computer, and on a local test server (`localhost`), so testing never emails
   the dealership by accident. Those show "This is a preview, so nothing was
@@ -239,9 +315,9 @@ a free form-to-email service that needs no account. The address is in
   `leadEmail()` in `js/app.js`. Many dealer CRMs take leads by email in
   ADF/XML format.
 
-The financing form is a pre-qualification: it never asks for a Social
-Security number or birth date, which shouldn't travel by email. Full credit
-applications belong on the lender's or DMS's secure application.
+Credit applications are the exception to "everything by email": the full
+application is encrypted and saved for the manager page, and only a short
+alert is emailed.
 
 ## Text messages (Twilio)
 
@@ -276,11 +352,13 @@ Once the site is online:
 
 1. Add one real car on the manager page.
 2. Open its page on a phone and check the price, details, and photos.
-3. Send a financing application from the Financing page, picking that car.
+3. Send a credit application from the Financing page, picking that car
+   (after the passphrase is set; see "Credit applications").
 4. In elevatellc47@gmail.com (spam folder too), click **Activate Form** in
    FormSubmit's email. The application arrives right after.
-5. Check every answer came through, and hit Reply to confirm it goes to the
-   address typed in the form.
+5. Check the alert arrived without any sensitive details, open the full
+   application on the manager page, and hit Reply on the email to confirm it
+   goes to the address typed in the form.
 6. Send one more form (a test drive or contact message) to confirm emails
    arrive without any extra step.
 
@@ -301,9 +379,10 @@ GitHub Pages. Point the dealership's domain at it.
 - [ ] **Form emails:** activate FormSubmit (see "Form emails") and run the launch test.
 - [x] **Consent text** on forms: phone and email consent, plus the optional
       text message boxes (see "Text messages").
-- [ ] **Credit applications:** this site never asks for an SSN or birth date.
-      For full applications, link to the lender's or DMS's secure application
-      rather than collecting that data here.
+- [ ] **Credit applications:** run `supabase/credit-applications.sql`, have
+      Axel set the passphrase, and send a test (see "Credit applications").
+      Have his lender or attorney read the authorization wording (`terms1` to
+      `terms3` in `js/i18n.js`).
 - [ ] **Advertising rules:** the calculator is an estimate tool with a
       disclaimer. Avoid showing monthly payments on listings without the
       required financing disclosures, and confirm the fee disclaimer wording

@@ -6,6 +6,10 @@
    "Manager page"); the public site reads them through js/inventory-source.js.
    Database rules, not this page, decide who may change anything: only logins
    listed in the admins table can write.
+
+   The "Credit applications" section opens applications from the Financing
+   page. They're stored locked, and only the dealership's passphrase opens
+   them (supabase/credit-applications.sql, js/credit-crypto.js).
    ========================================================================== */
 
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.108.1/+esm';
@@ -30,7 +34,7 @@ const DB_KEY = String(C.supabaseKey || '').trim();
 
 let sb = null;
 const state = {
-  screen: 'loading', // setup | error | login | forgot | new-password | not-admin | list | edit
+  screen: 'loading', // setup | error | login | forgot | new-password | not-admin | list | edit | apps
   session: null,
   cars: [],
   tab: 'sale',
@@ -42,6 +46,15 @@ const state = {
   lastLookup: '',
   dirty: false,
   busy: false,
+  // Credit applications (opened copies and keys live only in memory)
+  keys: [], // key records: the public key plus the private key locked with the passphrase
+  apps: [], // locked applications
+  unlocked: new Map(), // key id -> opened private key
+  opened: new Map(), // application id -> answers
+  viewing: null, // application id on screen
+  showSsn: false,
+  appsMode: '', // '' | 'reset' | 'change'
+  appsError: '',
 };
 
 /* ---------- Helpers ---------- */
@@ -66,6 +79,7 @@ function friendlyError(error) {
   if (code === '42501' || /row-level security|permission denied|not authorized|unauthorized/i.test(msg)) return 'This login isn’t allowed to make changes. Ask Cesar to add it as a manager.';
   if (/failed to fetch|network|load failed|timeout|aborted/i.test(msg)) return 'Couldn’t reach the database. Check your internet connection and try again.';
   if (/rate limit|too many/i.test(msg)) return 'Too many tries in a short time. Wait a few minutes and try again.';
+  if (code === 'PGRST205' || code === '42P01' || /could not find the (table|function)|does not exist|schema cache/i.test(msg)) return 'Credit applications aren’t set up in the database yet. Ask Cesar to run supabase/credit-applications.sql in Supabase.';
   return msg || 'Something went wrong. Try again.';
 }
 
@@ -75,7 +89,7 @@ function setFlash(text) { state.flash = text; }
 function render() {
   const screens = {
     setup: viewSetup, error: viewError, login: viewLogin, forgot: viewForgot,
-    'new-password': viewNewPassword, 'not-admin': viewNotAdmin, list: viewList, edit: viewEdit,
+    'new-password': viewNewPassword, 'not-admin': viewNotAdmin, list: viewList, edit: viewEdit, apps: viewApps,
   };
   app.innerHTML = (screens[state.screen] || (() => '<p class="mgr-loading">Loading…</p>'))();
   if (state.screen === 'edit') afterEdit();
@@ -183,7 +197,7 @@ function viewList() {
   const empty = state.tab === 'sold'
     ? '<div class="mgr-empty">No sold cars yet. When you mark a car sold, it leaves the website and shows up here.</div>'
     : '<div class="mgr-empty">No cars on the website yet. Tap “Add a car” to list your first one.</div>';
-  return `${topBar()}
+  return `${topBar()}${sectionNav()}
   <main class="wrap mgr-main">
     <div class="mgr-flash" role="status" aria-live="polite">${esc(state.flash)}</div>
     <div class="mgr-head">
@@ -319,7 +333,9 @@ async function enterApp() {
   try {
     if (!(await checkAdmin())) { state.screen = 'not-admin'; return render(); }
     await loadCars();
-    state.screen = 'list';
+    await tryLoadApps();
+    // The alert email links to manager/#applications.
+    state.screen = /applications/.test(window.location.hash) ? 'apps' : 'list';
   } catch (err) {
     console.error(err);
     state.flash = friendlyError(err);
@@ -696,6 +712,403 @@ function leaveEditor() {
   render();
 }
 
+/* ---------- Credit applications ---------- */
+// Applications arrive locked (encrypted in the shopper's browser; see
+// js/credit-crypto.js and supabase/credit-applications.sql). This page opens
+// them with the dealership's passphrase. The passphrase and the opened key
+// live only in this page's memory: reloading, signing out, tapping Lock, or
+// 15 minutes without activity locks everything again.
+const Crypto = window.ElevateCrypto;
+const MIN_PASSPHRASE = 12;
+const IDLE_LOCK_MS = 15 * 60 * 1000;
+const PAY_PER_YEAR = { Weekly: 52, 'Every two weeks': 26, 'Twice a month': 24, Monthly: 12, Yearly: 1 };
+const chicago = (iso) => (iso ? `${new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))}` : '');
+// $1,500 or $1,500.50: cents only when there are some.
+const cents = (n) => (n === null || n === undefined || n === '' ? '' : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 }).format(n));
+const unlockedCount = () => state.keys.filter((k) => state.unlocked.has(k.id)).length;
+const newCount = () => state.apps.filter((a) => a.status === 'new').length;
+let idleTimer = 0;
+
+function sectionNav() {
+  const n = newCount();
+  return `<nav class="mgr-sections" aria-label="Manager sections"><div class="wrap mgr-sections-in">
+    <button class="mgr-section" type="button" data-action="section" data-section="cars" aria-current="${state.screen !== 'apps' ? 'page' : 'false'}">Cars</button>
+    <button class="mgr-section" type="button" data-action="section" data-section="apps" aria-current="${state.screen === 'apps' ? 'page' : 'false'}">Credit applications${n ? ` <span class="mgr-count" aria-label="${n} new">${n}</span>` : ''}</button>
+  </div></nav>`;
+}
+
+async function loadApps() {
+  const [keys, apps] = await Promise.all([
+    sb.from('credit_app_keys').select('id, public_key, private_key_wrapped, private_key_iv, kdf_salt, kdf_iterations, active, created_at').order('created_at', { ascending: false }),
+    sb.from('credit_applications').select('id, ref, key_id, enc_version, wrapped_key, iv, ciphertext, lang, status, created_at, opened_at').order('created_at', { ascending: false }).limit(500),
+  ]);
+  if (keys.error) throw keys.error;
+  if (apps.error) throw apps.error;
+  state.keys = keys.data || [];
+  state.apps = apps.data || [];
+  state.appsError = '';
+  await openAll();
+}
+
+async function tryLoadApps() {
+  try { await loadApps(); } catch (err) { console.error(err); state.appsError = friendlyError(err); }
+}
+
+// Open every application whose key is unlocked (kept in memory only).
+async function openAll() {
+  await Promise.all(state.apps.map(async (row) => {
+    if (state.opened.has(row.id)) return;
+    const key = state.unlocked.get(row.key_id);
+    if (!key) return;
+    try { state.opened.set(row.id, await Crypto.open(key, row)); } catch (err) { console.error('Could not open application', row.ref, err); }
+  }));
+}
+
+function appsScreen() {
+  if (state.appsError) return 'error';
+  if (state.appsMode) return state.appsMode; // reset or change passphrase
+  if (!state.keys.length) return 'setup';
+  if (!unlockedCount()) return 'unlock';
+  return state.viewing ? 'detail' : 'list';
+}
+
+function lockApps(message = '') {
+  state.unlocked.clear();
+  state.opened.clear();
+  state.viewing = null;
+  state.showSsn = false;
+  state.appsMode = '';
+  clearTimeout(idleTimer);
+  if (message) state.flash = message;
+}
+
+function touchIdle() {
+  clearTimeout(idleTimer);
+  if (!state.unlocked.size) return;
+  idleTimer = setTimeout(() => {
+    lockApps('Applications locked after 15 minutes without activity. Enter the passphrase to open them again.');
+    if (state.screen === 'apps') render();
+  }, IDLE_LOCK_MS);
+}
+
+function passphraseFields(newLabel = 'Passphrase') {
+  return `${field(newLabel, `<input name="pass" type="password" autocomplete="new-password" minlength="${MIN_PASSPHRASE}" required data-autofocus>`)}
+    ${field('Type it again', '<input name="confirm" type="password" autocomplete="new-password" required>')}
+    <p class="mgr-help">At least ${MIN_PASSPHRASE} characters. A short sentence or four random words is easy to remember and hard to guess. Don’t reuse a password from anywhere else.</p>
+    <label class="check"><input type="checkbox" name="saved" required><span>I wrote this passphrase down and will keep it somewhere safe at the dealership.</span></label>`;
+}
+
+function viewApps() {
+  const screen = appsScreen();
+  const flash = state.flash ? `<div class="mgr-flash" role="status" aria-live="polite">${esc(state.flash)}</div>` : '<div class="mgr-flash" role="status" aria-live="polite"></div>';
+  let body = '';
+  if (screen === 'error') {
+    body = `<h1 class="mgr-h1">Credit applications</h1>
+      <p class="form-error">${esc(state.appsError)}</p>
+      <button class="btn btn--primary" type="button" data-action="apps-retry">Try again</button>`;
+  } else if (screen === 'setup' || screen === 'reset') {
+    const reset = screen === 'reset';
+    body = `<form class="mgr-sec mgr-narrow" data-form="apps-setup" novalidate>
+      <h1 class="mgr-h1">${reset ? 'Start over with a new passphrase' : 'Turn on credit applications'}</h1>
+      ${reset
+        ? `<p>New applications will be locked with the new passphrase. Applications you already have stay locked with the old one: they open again if you remember it. ${state.apps.length ? `(${state.apps.length} on file now.)` : ''}</p>`
+        : '<p>Applications from the Financing page are locked before they leave the shopper’s phone. Choose the passphrase that opens them. Only people who know it can read an application: not the database, not your website host, and not Cesar.</p>'}
+      ${passphraseFields(reset ? 'New passphrase' : 'Passphrase')}
+      <p class="mgr-warn"><strong>Keep it safe.</strong> Nobody can recover a lost passphrase. If it’s lost, applications locked with it can’t be opened, and customers would need to apply again.</p>
+      <p class="form-error" data-error hidden></p>
+      <p class="mgr-progress" data-progress role="status" aria-live="polite"></p>
+      <div class="mgr-save-row">
+        <button class="btn btn--primary btn--lg" type="submit">${reset ? 'Use the new passphrase' : 'Turn on applications'}</button>
+        ${reset ? '<button class="btn btn--outline btn--lg" type="button" data-action="apps-cancel">Cancel</button>' : ''}
+      </div>
+    </form>`;
+  } else if (screen === 'change') {
+    body = `<form class="mgr-sec mgr-narrow" data-form="apps-change" novalidate>
+      <h1 class="mgr-h1">Change the passphrase</h1>
+      <p>Every application you have stays readable. Use this if someone who shouldn’t know the passphrase might.</p>
+      ${field('Current passphrase', '<input name="current" type="password" autocomplete="current-password" required data-autofocus>')}
+      ${passphraseFields('New passphrase').replace(' data-autofocus', '')}
+      <p class="form-error" data-error hidden></p>
+      <p class="mgr-progress" data-progress role="status" aria-live="polite"></p>
+      <div class="mgr-save-row">
+        <button class="btn btn--primary btn--lg" type="submit">Change passphrase</button>
+        <button class="btn btn--outline btn--lg" type="button" data-action="apps-cancel">Cancel</button>
+      </div>
+    </form>`;
+  } else if (screen === 'unlock') {
+    const n = state.apps.length;
+    const fresh = newCount();
+    body = `<form class="mgr-sec mgr-narrow" data-form="apps-unlock" novalidate>
+      <h1 class="mgr-h1">Credit applications</h1>
+      <p>${n ? `${n} application${n === 1 ? '' : 's'} on file${fresh ? `, ${fresh} new` : ''}.` : 'No applications yet.'} Enter the passphrase to open them.</p>
+      ${field('Passphrase', '<input name="pass" type="password" autocomplete="current-password" required data-autofocus>')}
+      <p class="form-error" data-error hidden></p>
+      <p class="mgr-progress" data-progress role="status" aria-live="polite"></p>
+      <button class="btn btn--primary btn--lg btn--block" type="submit">Unlock</button>
+      <button class="link-btn" type="button" data-action="apps-forgot">Forgot the passphrase?</button>
+    </form>`;
+  } else if (screen === 'detail') {
+    body = viewApplication(state.apps.find((a) => a.id === state.viewing));
+  } else {
+    body = viewAppList();
+  }
+  return `${topBar()}${sectionNav()}
+  <main class="wrap mgr-main mgr-apps">${screen === 'detail' ? '' : flash}${body}</main>`;
+}
+
+function viewAppList() {
+  const rows = state.apps.map((row) => {
+    const a = state.opened.get(row.id);
+    if (!a) {
+      return `<li class="mgr-app is-locked"><div class="mgr-app-main">
+        <p class="mgr-app-name">Locked application ${esc(row.ref)}</p>
+        <p class="mgr-app-meta"><span>${esc(chicago(row.created_at))}</span><span>Locked with an earlier passphrase</span></p>
+        <button class="link-btn mgr-app-del" type="button" data-action="app-delete" data-id="${esc(row.id)}">Delete</button>
+      </div></li>`;
+    }
+    const p = a.applicant || {};
+    const car = a.vehicle ? [a.vehicle.year, a.vehicle.make, a.vehicle.model].filter(Boolean).join(' ') : '';
+    return `<li class="mgr-app">
+      <button class="mgr-app-main" type="button" data-action="app-open" data-id="${esc(row.id)}">
+        <span class="mgr-app-name">${esc([p.firstName, p.lastName].filter(Boolean).join(' ') || 'No name')}${row.status === 'new' ? ' <span class="badge mgr-new">New</span>' : ''}</span>
+        <span class="mgr-app-meta"><span>${esc(chicago(row.created_at))}</span><span>${esc(p.phone || '')}</span>${car ? `<span>${esc(car)}</span>` : ''}${row.lang === 'es' ? '<span>Applied in Spanish</span>' : ''}</span>
+      </button>
+    </li>`;
+  }).join('');
+  return `<div class="mgr-head">
+      <h1 class="mgr-h1">Credit applications</h1>
+      <button class="btn btn--outline" type="button" data-action="app-lock">Lock</button>
+    </div>
+    ${state.apps.length ? `<ul class="mgr-list">${rows}</ul>` : '<div class="mgr-empty">No applications yet. When someone applies on the Financing page, you get an email and the application shows up here.</div>'}
+    <p class="mgr-foot">Open applications are only on this screen: nothing is downloaded. They lock again after 15 minutes without activity. <button class="link-btn" type="button" data-action="apps-change">Change the passphrase</button></p>`;
+}
+
+function dl(items) {
+  const rows = items.filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== '');
+  return rows.length ? `<dl class="mgr-dl">${rows.map(([k, v, raw]) => `<div><dt>${esc(k)}</dt><dd>${raw ? v : esc(v)}</dd></div>`).join('')}</dl>` : '<p class="mgr-help">Nothing given.</p>';
+}
+const span = (y, m) => {
+  if (y === null || y === undefined || y === '') return '';
+  const yy = Number(y) >= 30 ? '30+ years' : `${y} year${Number(y) === 1 ? '' : 's'}`;
+  return Number(m) ? `${yy}, ${m} month${Number(m) === 1 ? '' : 's'}` : yy;
+};
+const place = (o) => [[o.street, o.unit].filter(Boolean).join(', '), [o.city, [o.state, o.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+function ageFrom(dob) {
+  const [y, m, d] = String(dob || '').split('-').map(Number);
+  if (!y || !m || !d) return '';
+  const now = new Date();
+  return now.getFullYear() - y - ((now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) ? 1 : 0);
+}
+const longDate = (s) => {
+  const [y, m, d] = String(s || '').split('-').map(Number);
+  return y && m && d ? new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d))) : '';
+};
+const fmtId = (d) => (d && d.length === 9 ? `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}` : d || '');
+
+function viewApplication(row) {
+  if (!row) return '<p>That application isn’t here anymore.</p>';
+  const a = state.opened.get(row.id) || {};
+  const p = a.applicant || {};
+  const r = a.residence || {};
+  const e = a.employment || {};
+  const inc = a.income || {};
+  const v = a.vehicle;
+  const loan = a.loan || {};
+  const c = a.consent || {};
+  const name = [p.firstName, p.middleInitial, p.lastName].filter(Boolean).join(' ');
+  const age = ageFrom(p.dateOfBirth);
+  const idLabel = p.idType === 'ITIN' ? 'ITIN' : 'Social Security number';
+  const idValue = p.ssn
+    ? `<span class="mgr-ssn">${esc(state.showSsn ? fmtId(p.ssn) : `•••-••-${p.ssn.slice(-4)}`)}</span> <button class="link-btn mgr-noprint" type="button" data-action="app-ssn">${state.showSsn ? 'Hide' : 'Show'}</button>`
+    : '';
+  const perYear = PAY_PER_YEAR[inc.payFrequency];
+  const monthly = inc.monthlyGross || (perYear && inc.payAmount ? (inc.payAmount * perYear) / 12 : null);
+  const carText = v
+    ? (v.fromInventory ? `${v.year} ${v.make} ${v.model} ${v.trim || ''}`.trim() : [v.year, v.make, v.model].filter(Boolean).join(' ') || 'Not listed on the site')
+    : 'Not sure yet';
+  const tel = p.phone ? `tel:${String(p.phone).replace(/[^0-9+]/g, '')}` : '';
+  return `<div class="mgr-detail">
+    <button class="link-btn mgr-back mgr-noprint" type="button" data-action="app-back">← All applications</button>
+    <header class="mgr-sec mgr-app-head">
+      <p class="mgr-eyebrow">Credit application ${esc(row.ref)}</p>
+      <h1 class="mgr-h1">${esc(name || 'No name')}</h1>
+      <p class="mgr-app-meta"><span>Received ${esc(chicago(row.created_at))} (Chicago time)</span>${row.lang === 'es' ? '<span>Applied in Spanish</span>' : ''}</p>
+      <div class="mgr-save-row mgr-noprint">
+        ${tel ? `<a class="btn btn--primary" href="${esc(tel)}">Call ${esc(p.phone)}</a>` : ''}
+        ${p.email ? `<a class="btn btn--outline" href="mailto:${esc(p.email)}">Email</a>` : ''}
+        ${c.smsTransactional && tel ? `<a class="btn btn--outline" href="${esc(tel.replace('tel:', 'sms:'))}">Text</a>` : ''}
+        <button class="btn btn--outline" type="button" data-action="app-print">Print</button>
+      </div>
+      ${!c.smsTransactional ? '<p class="mgr-help">No consent to text replies or updates: call or email this customer.</p>' : ''}
+    </header>
+    <section class="mgr-sec" aria-labelledby="ap-person"><h2 class="mgr-h2" id="ap-person">Applicant</h2>
+      ${dl([
+        ['Name', name],
+        ['Date of birth', p.dateOfBirth ? `${longDate(p.dateOfBirth)}${age !== '' ? ` (age ${age})` : ''}` : ''],
+        [idLabel, idValue, true],
+        ['SSN or ITIN', p.ssn ? '' : 'None given: the customer says they don’t have one'],
+        ['Driver’s license', p.license && p.license.number ? `${p.license.number}${p.license.state ? `, ${p.license.state}` : ''}${p.license.expires ? `, expires ${longDate(p.license.expires)}` : ''}` : ''],
+        ['Phone', p.phone],
+        ['Evening phone', p.eveningPhone],
+        ['Email', p.email],
+      ])}
+    </section>
+    <section class="mgr-sec" aria-labelledby="ap-home"><h2 class="mgr-h2" id="ap-home">Home</h2>
+      ${dl([
+        ['Address', place(r)],
+        ['Rent or own', r.housing],
+        ['Monthly rent or mortgage', cents(r.monthlyPayment)],
+        ['Time at this address', span(r.years, r.months)],
+        ['Previous address', r.previousAddress],
+      ])}
+    </section>
+    <section class="mgr-sec" aria-labelledby="ap-work"><h2 class="mgr-h2" id="ap-work">Work and income</h2>
+      ${dl([
+        ['Work situation', e.status],
+        ['Employer', e.employer],
+        ['Job title', e.occupation],
+        ['Work phone', e.phone],
+        ['Work address', place(e)],
+        ['Time at this job', span(e.years, e.months)],
+        ['Income comes from', e.incomeSource],
+        ['Pay before taxes', inc.payAmount ? `${cents(inc.payAmount)} ${inc.payFrequency === 'Yearly' ? 'a year' : `per paycheck, paid ${String(inc.payFrequency || '').toLowerCase()}`}` : ''],
+        ['Monthly, before taxes', monthly ? `About ${money(monthly)}` : ''],
+        ['Other monthly income', inc.otherMonthly ? `${cents(inc.otherMonthly)}${inc.otherSource ? ` (${inc.otherSource})` : ''}` : ''],
+        ['Accounts in their name', (a.accounts || []).join(', ')],
+      ])}
+    </section>
+    <section class="mgr-sec" aria-labelledby="ap-car"><h2 class="mgr-h2" id="ap-car">Vehicle and loan</h2>
+      ${dl([
+        ['Vehicle', carText],
+        ['Stock number', v && v.fromInventory ? v.stockNumber : ''],
+        ['VIN', v && v.fromInventory ? v.vin : ''],
+        ['Price when they applied', v && v.fromInventory ? money(v.price) : ''],
+        ['Mileage', v && v.mileage ? (v.fromInventory ? miles(v.mileage) : v.mileage) : ''],
+        ['Wants to finance', cents(loan.amount)],
+        ['Down payment', cents(loan.downPayment)],
+        ['Monthly payment they’d like', cents(loan.monthlyPayment)],
+      ])}
+    </section>
+    <section class="mgr-sec" aria-labelledby="ap-consent"><h2 class="mgr-h2" id="ap-consent">Consent record</h2>
+      ${dl([
+        ['Credit check', c.creditAuthorization ? 'Authorized: checked “I accept these terms” and submitted' : 'Not authorized'],
+        ['Text messages', c.smsTransactional && c.smsMarketing ? 'OK to text replies, updates, and marketing' : c.smsTransactional ? 'OK to text replies and updates. No marketing texts.' : c.smsMarketing ? 'Marketing texts only. No replies or updates by text.' : 'Did not agree to texts'],
+        ['Submitted', a.submittedAtChicago || chicago(a.submittedAt)],
+        ['Language', a.language === 'es' ? 'Spanish' : 'English'],
+      ])}
+      ${c.creditWording ? `<details class="mgr-wording"><summary>Wording they agreed to</summary><p>${esc(c.creditWording).replace(/\n\n/g, '</p><p>')}</p>${c.smsTransactionalWording ? `<p><strong>Transactional texts:</strong> ${esc(c.smsTransactionalWording)}</p>` : ''}${c.smsMarketingWording ? `<p><strong>Marketing texts:</strong> ${esc(c.smsMarketingWording)}</p>` : ''}</details>` : ''}
+    </section>
+    <div class="mgr-danger mgr-noprint">
+      <button class="btn btn--outline mgr-delete" type="button" data-action="app-delete" data-id="${esc(row.id)}">Delete this application</button>
+      <p class="mgr-help">Federal rules generally require dealers who arrange financing to keep credit applications for 25 months after the credit decision. Delete one only after that, or if it’s a test or spam.</p>
+    </div>
+  </div>`;
+}
+
+async function markOpened(row) {
+  if (!row || row.status !== 'new') return;
+  row.status = 'opened';
+  const { error } = await sb.from('credit_applications').update({ status: 'opened', opened_at: new Date().toISOString() }).eq('id', row.id);
+  if (error) console.warn('Could not mark the application opened:', error);
+}
+
+async function deleteApp(id) {
+  const row = state.apps.find((a) => a.id === id);
+  const a = row && state.opened.get(id);
+  const who = a && a.applicant ? [a.applicant.firstName, a.applicant.lastName].filter(Boolean).join(' ') : (row ? row.ref : 'this application');
+  if (!row || !window.confirm(`Delete ${who}’s credit application for good? This can’t be undone. Federal rules generally require keeping credit applications for 25 months after a credit decision.`)) return;
+  const { error } = await sb.from('credit_applications').delete().eq('id', id);
+  if (error) { window.alert(friendlyError(error)); return; }
+  state.opened.delete(id);
+  state.viewing = null;
+  state.showSsn = false;
+  await tryLoadApps();
+  state.flash = `Deleted ${who}’s application.`;
+  render();
+}
+
+function checkNewPassphrase(form) {
+  const pass = form.pass.value;
+  if (pass.trim().length < MIN_PASSPHRASE) return `Use at least ${MIN_PASSPHRASE} characters.`;
+  if (pass !== form.confirm.value) return 'The two passphrases don’t match.';
+  if (!form.saved.checked) return 'Write the passphrase down first, then check the box.';
+  return '';
+}
+
+async function submitAppsForm(form, kind) {
+  const errorBox = $('[data-error]', form);
+  const progress = $('[data-progress]', form);
+  const submit = form.querySelector('[type="submit"]');
+  const showError = (text) => { errorBox.textContent = text; errorBox.hidden = false; progress.textContent = ''; };
+  errorBox.hidden = true;
+  if (!Crypto || !Crypto.available()) { showError('This browser can’t open locked applications. Open the manager page on its https:// address in an up-to-date browser.'); return; }
+  state.busy = true;
+  submit.disabled = true;
+  try {
+    if (kind === 'apps-unlock') {
+      const pass = form.pass.value;
+      if (!pass.trim()) { showError('Enter the passphrase.'); return; }
+      progress.textContent = 'Unlocking…';
+      const results = await Promise.all(state.keys.map(async (k) => {
+        try { return [k.id, await Crypto.unlockKey(k, pass)]; } catch (err) { return null; }
+      }));
+      results.filter(Boolean).forEach(([id, key]) => state.unlocked.set(id, key));
+      if (!unlockedCount()) { showError('That passphrase doesn’t match. Check it (capital letters count) and try again.'); form.pass.select(); return; }
+      await openAll();
+      state.flash = '';
+      touchIdle();
+      render();
+    } else if (kind === 'apps-setup') {
+      const problem = checkNewPassphrase(form);
+      if (problem) { showError(problem); return; }
+      progress.textContent = 'Creating your secure key… this can take a few seconds.';
+      const rec = await Crypto.createKey(form.pass.value);
+      const { data: id, error } = await sb.rpc('set_credit_app_key', {
+        p_public_key: rec.public_key, p_private_key_wrapped: rec.private_key_wrapped, p_private_key_iv: rec.private_key_iv,
+        p_kdf_salt: rec.kdf_salt, p_kdf_iterations: rec.kdf_iterations,
+      });
+      if (error) throw error;
+      state.unlocked.set(id, await Crypto.unlockKey(rec, form.pass.value));
+      const wasReset = state.appsMode === 'reset';
+      state.appsMode = '';
+      await loadApps();
+      state.flash = wasReset
+        ? 'New passphrase is set. New applications will use it.'
+        : 'Credit applications are on. The Financing page accepts applications now, and they show up here.';
+      touchIdle();
+      render();
+    } else if (kind === 'apps-change') {
+      const problem = checkNewPassphrase(form);
+      if (problem) { showError(problem); return; }
+      progress.textContent = 'Checking the current passphrase…';
+      const opened = (await Promise.all(state.keys.map(async (k) => {
+        try { return [k, await Crypto.unlockKey(k, form.current.value, { extractable: true })]; } catch (err) { return null; }
+      }))).filter(Boolean);
+      if (!opened.length) { showError('The current passphrase doesn’t match.'); return; }
+      progress.textContent = 'Changing the passphrase…';
+      for (const [k, key] of opened) {
+        const locked = await Crypto.lockPrivateKey(key, form.pass.value);
+        const { error } = await sb.rpc('rewrap_credit_app_key', { p_id: k.id, p_private_key_wrapped: locked.private_key_wrapped, p_private_key_iv: locked.private_key_iv, p_kdf_salt: locked.kdf_salt, p_kdf_iterations: locked.kdf_iterations });
+        if (error) throw error;
+      }
+      lockApps();
+      await loadApps();
+      const results = await Promise.all(state.keys.map(async (k) => { try { return [k.id, await Crypto.unlockKey(k, form.pass.value)]; } catch (err) { return null; } }));
+      results.filter(Boolean).forEach(([id, key]) => state.unlocked.set(id, key));
+      await openAll();
+      state.flash = 'Passphrase changed. Use the new one from now on.';
+      touchIdle();
+      render();
+    }
+  } catch (err) {
+    console.error(err);
+    showError(friendlyError(err));
+  } finally {
+    state.busy = false;
+    if (submit.isConnected) submit.disabled = false;
+  }
+}
+
 /* ---------- Events ---------- */
 app.addEventListener('click', async (e) => {
   const tab = e.target.closest('[data-tab]');
@@ -706,7 +1119,47 @@ app.addEventListener('click', async (e) => {
   if (action === 'reload') { window.location.reload(); return; }
   if (action === 'forgot') { state.flash = ''; state.screen = 'forgot'; render(); return; }
   if (action === 'to-login') { state.flash = ''; state.screen = 'login'; render(); return; }
-  if (action === 'sign-out') { await sb.auth.signOut(); state.cars = []; state.flash = 'You’re signed out.'; state.screen = 'login'; render(); return; }
+  if (action === 'sign-out') { lockApps(); await sb.auth.signOut(); state.cars = []; state.apps = []; state.keys = []; state.flash = 'You’re signed out.'; state.screen = 'login'; render(); return; }
+  if (action === 'section') {
+    const apps = btn.dataset.section === 'apps';
+    state.screen = apps ? 'apps' : 'list';
+    state.flash = '';
+    state.appsMode = '';
+    history.replaceState(null, '', `${window.location.pathname}${apps ? '#applications' : ''}`);
+    if (apps) await tryLoadApps();
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (action === 'apps-retry') { await tryLoadApps(); render(); return; }
+  if (action === 'apps-forgot') { state.appsMode = 'reset'; state.flash = ''; render(); return; }
+  if (action === 'apps-change') { state.appsMode = 'change'; state.flash = ''; render(); window.scrollTo(0, 0); return; }
+  if (action === 'apps-cancel') { state.appsMode = ''; state.flash = ''; render(); return; }
+  if (action === 'app-lock') { lockApps('Applications are locked.'); render(); return; }
+  if (action === 'app-open') {
+    const row = state.apps.find((a) => a.id === btn.dataset.id);
+    if (!row) return;
+    state.viewing = row.id;
+    state.showSsn = false;
+    state.flash = '';
+    render();
+    window.scrollTo(0, 0);
+    markOpened(row);
+    return;
+  }
+  if (action === 'app-back') { state.viewing = null; state.showSsn = false; render(); return; }
+  if (action === 'app-print') { window.print(); return; }
+  if (action === 'app-delete') { await deleteApp(btn.dataset.id); return; }
+  if (action === 'app-ssn') {
+    // Show or hide in place, without redrawing, so the page doesn't jump.
+    state.showSsn = !state.showSsn;
+    const a = state.opened.get(state.viewing);
+    const ssn = a && a.applicant ? a.applicant.ssn : '';
+    const box = $('.mgr-ssn');
+    if (box && ssn) box.textContent = state.showSsn ? fmtId(ssn) : `•••-••-${ssn.slice(-4)}`;
+    btn.textContent = state.showSsn ? 'Hide' : 'Show';
+    return;
+  }
   if (action === 'add') { openEditor(null); return; }
   if (action === 'edit') { openEditor(state.cars.find((c) => c.id === btn.dataset.id)); return; }
   if (action === 'status') { btn.disabled = true; await setStatus(btn.dataset.id, btn.dataset.status); return; }
@@ -764,6 +1217,7 @@ app.addEventListener('submit', async (e) => {
   if (state.busy) return;
   const kind = form.dataset.form;
   if (kind === 'car') { await saveCar(form); return; }
+  if (kind && kind.startsWith('apps-')) { await submitAppsForm(form, kind); return; }
   const errorBox = $('[data-error]', form);
   const submit = form.querySelector('[type="submit"]');
   const showError = (text) => { errorBox.textContent = text; errorBox.hidden = false; };
@@ -801,6 +1255,13 @@ app.addEventListener('submit', async (e) => {
     if (submit.isConnected) submit.disabled = false;
   }
 });
+
+// Printing an application includes the consent wording, even if it's folded up.
+window.addEventListener('beforeprint', () => app.querySelectorAll('.mgr-wording').forEach((d) => { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; }));
+window.addEventListener('afterprint', () => app.querySelectorAll('.mgr-wording').forEach((d) => { d.open = d.dataset.wasOpen === '1'; }));
+
+// Any activity keeps open applications open; 15 quiet minutes lock them.
+['click', 'keydown', 'input', 'scroll'].forEach((type) => window.addEventListener(type, () => { if (state.unlocked.size) touchIdle(); }, { passive: true }));
 
 window.addEventListener('beforeunload', (e) => {
   if (state.screen === 'edit' && (state.dirty || state.busy)) { e.preventDefault(); e.returnValue = ''; }
