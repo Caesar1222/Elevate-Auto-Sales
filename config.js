@@ -75,5 +75,5 @@ window.ELEVATE_CONFIG = {
   // Nothing sends from the chat preview, a file, or localhost (see README,
   // "Form emails"). null turns sending off everywhere.
   leadEndpoint: 'https://api.web3forms.com/submit',
-  leadAccessKey: '',
+  leadAccessKey: '95076dee-5f83-4f3d-9551-ede2dccbe763',
 };
