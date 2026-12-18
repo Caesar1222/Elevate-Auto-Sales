@@ -8,7 +8,7 @@ window.ELEVATE_CONFIG = {
 
   phoneDisplay: '(773) 373-5448',
   phoneE164: '+17733735448',
-  email: 'elevatellc47@gmail.com', // shown on the site; form emails go here too (leadEndpoint)
+  email: 'elevatellc47@gmail.com', // shown on the site; form emails go here too (leadAccessKey)
 
   address: {
     street: '5247 W 47th St',
@@ -64,13 +64,16 @@ window.ELEVATE_CONFIG = {
   supabaseUrl: 'https://mzttfbpeeuzwfnblofxu.supabase.co',
   supabaseKey: 'sb_publishable_qDnywAAFzwU5RvTJhI4rkg_qrkn4F-s',
 
-  // Where form submissions (leads) go. FormSubmit (formsubmit.co, free, no
-  // account) emails each one to the address at the end of this URL. The first
-  // submission from the live site sends an "Activate Form" email to that inbox;
-  // click it once (FormSubmit holds anything sent before then and delivers it
-  // after activation). Once activated, FormSubmit also sends a random string
-  // that can replace the address here, so the address isn't in the page code.
+  // Where form submissions (leads) go. Web3Forms (web3forms.com, free up to
+  // 250 a month, no account) emails each one to the inbox its access key was
+  // made for. There's no activation step: enter elevatellc47@gmail.com at
+  // web3forms.com, the key arrives in that inbox, and it goes between the
+  // quotes below. The key isn't secret; all it can do is send form emails to
+  // that one inbox, so it's fine in public code. Until it's filled in, forms
+  // on the live site show the phone number instead of sending (credit
+  // applications still save; only their alert email is skipped).
   // Nothing sends from the chat preview, a file, or localhost (see README,
   // "Form emails"). null turns sending off everywhere.
-  leadEndpoint: 'https://formsubmit.co/ajax/elevatellc47@gmail.com',
+  leadEndpoint: 'https://api.web3forms.com/submit',
+  leadAccessKey: '95076dee-5f83-4f3d-9551-ede2dccbe763',
 };

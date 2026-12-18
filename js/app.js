@@ -1082,7 +1082,7 @@
   // the shopper's browser with the dealership's public key
   // (js/credit-crypto.js) and saved, still locked, in Supabase
   // (supabase/credit-applications.sql). Only the manager page, with the
-  // dealership's passphrase, can open them. The alert email (FormSubmit) says
+  // dealership's passphrase, can open them. The alert email (Web3Forms) says
   // only who applied and how to reach them: never the Social Security number,
   // birth date, license, income, or address. Answers are kept in English
   // (dropdown values), whichever language the shopper used.
@@ -1823,9 +1823,9 @@
   }
 
   /* ---------- Forms (leads) ---------- */
-  // Every form is emailed to the dealership through FormSubmit (config.js
-  // leadEndpoint; README, "Form emails"). The email is a table of labeled rows
-  // in English, whichever language the visitor used.
+  // Every form is emailed to the dealership through Web3Forms (config.js
+  // leadEndpoint and leadAccessKey; README, "Form emails"). The email is a list
+  // of labeled rows in English, whichever language the visitor used.
 
   // Nothing is sent from the chat preview build, from a page opened as a file,
   // or from a local test server, so testing never emails the dealership by
@@ -1855,7 +1855,8 @@
     return null;
   }
 
-  // The email: FormSubmit settings (underscored) first, then one row per answer.
+  // The email: Web3Forms settings (subject, from_name, replyto) first, then one
+  // row per answer. sendLead() adds the access key.
   function leadEmail(kind, data, form) {
     const name = [data.firstName, data.lastName].map((x) => (x || '').trim()).filter(Boolean).join(' ');
     const v = leadVehicle(kind, data, form);
@@ -1869,10 +1870,8 @@
     }[kind] || `Website form from ${name}`;
 
     const mail = {
-      _subject: `${subject}${I.lang === 'es' ? ' (en español)' : ''}`,
-      _template: 'table',
-      _captcha: 'false',
-      _url: location.href,
+      subject: `${subject}${I.lang === 'es' ? ' (en español)' : ''}`,
+      from_name: `${C.name} website`,
     };
     const row = (label, value) => { if (value !== undefined && value !== null && String(value).trim() !== '') mail[label] = String(value).trim(); };
     const vehicleLine = v ? `${vehicleRefEn(v)}, ${money(v.price)}` : '';
@@ -1880,8 +1879,9 @@
     row('Form', FORM_NAMES[kind] || kind);
     row('Name', name);
     row('Phone', data.phone);
-    // FormSubmit sets Reply-To from a field named "email", so Reply answers the customer.
-    if (data.email) { mail._replyto = data.email.trim(); row('email', data.email); }
+    // Web3Forms sets Reply-To from replyto (and from a field named "email" when
+    // there's no replyto), so Reply answers the customer.
+    if (data.email) { mail.replyto = data.email.trim(); row('email', data.email); }
 
     if (kind === 'credit') {
       // Never the SSN, birth date, license, income, or address: email isn't
@@ -1922,6 +1922,8 @@
       await wait(450);
       return { preview: true };
     }
+    // Without a key Web3Forms would refuse anyway; fail here with a clear reason.
+    if (!C.leadAccessKey) throw new Error('No Web3Forms access key yet: fill in leadAccessKey in js/config.js (README, "Form emails").');
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 15000);
     let res;
@@ -1929,21 +1931,17 @@
       res = await fetch(C.leadEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(mail),
+        body: JSON.stringify({ access_key: C.leadAccessKey, ...mail }),
         signal: ctrl.signal,
       });
     } finally {
       clearTimeout(timer);
     }
     const reply = await res.json().catch(() => ({}));
-    // Until the inbox owner clicks "Activate Form" in FormSubmit's first email,
-    // it answers success "false" but keeps the submission and sends it after
-    // activation, so the visitor still sees that it went through.
-    const awaitingActivation = /activat/i.test(String(reply.message || ''));
-    if (!res.ok || (String(reply.success) === 'false' && !awaitingActivation)) {
+    // Web3Forms answers 200 with success: true once the email is on its way.
+    if (!res.ok || String(reply.success) === 'false') {
       throw new Error(`Form service didn't accept the lead (${res.status}): ${reply.message || 'no message'}`);
     }
-    if (awaitingActivation) console.warn('[Leads] FormSubmit:', reply.message);
     return { preview: false };
   }
 
